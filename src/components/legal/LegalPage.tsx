@@ -12,8 +12,10 @@ export default function LegalPage({
   title,
   intro,
   sections,
+  lastUpdated = LEGAL_LAST_UPDATED,
 }: {
   title: string;
+  lastUpdated?: string;
   intro: React.ReactNode;
   sections: LegalSection[];
 }) {
@@ -29,7 +31,7 @@ export default function LegalPage({
             <span className="text-[#34D399]">{title}</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">{title}</h1>
-          <p className="mt-3 text-xs font-mono text-emerald-100/60">Last updated: {LEGAL_LAST_UPDATED}</p>
+          <p className="mt-3 text-xs font-mono text-emerald-100/60">Last updated: {lastUpdated}</p>
         </div>
       </div>
 
