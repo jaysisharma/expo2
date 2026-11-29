@@ -32,13 +32,13 @@ function PaymentSuccessContent() {
   const id = searchParams.get("id") || "HHE26-STALL-CONFIRMED";
   const gateway = searchParams.get("gateway") || "khalti";
   const stalls = searchParams.get("stalls") || "Confirmed Allocation";
-  const amount = searchParams.get("amount");
+  const urlAmount = searchParams.get("amount");
   const txn = searchParams.get("txn") || searchParams.get("pidx");
 
   const isGala = searchParams.get("type") === "gala" || id.startsWith("GALA-");
   const passTier = searchParams.get("pass") || "national";
   const qty = searchParams.get("qty") || "1";
-  const currency = searchParams.get("currency") || (passTier === "international" ? "USD" : "NPR");
+  const urlCurrency = searchParams.get("currency") || (passTier === "international" ? "USD" : "NPR");
 
   const [copied, setCopied] = React.useState(false);
 
@@ -71,16 +71,35 @@ function PaymentSuccessContent() {
   // The URL can be typed by anyone, so "paid / confirmed" comes from the server, never the URL.
   // null = still loading (treated as not paid).
   const [orderStatus, setOrderStatus] = React.useState<string | null>(null);
+  // Amount due as saved by the server; the URL's amount is only a placeholder until it loads
+  const [serverAmounts, setServerAmounts] = React.useState<{
+    amountNPR: number | null;
+    amountUSD: number | null;
+    currency: "USD" | "NPR" | null;
+  } | null>(null);
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/payment/status?id=${encodeURIComponent(id)}`, { cache: "no-store" })
       .then((r) => r.json())
-      .then((d) => !cancelled && setOrderStatus(d?.found ? String(d.paymentStatus || "") : ""))
+      .then((d) => {
+        if (cancelled) return;
+        setOrderStatus(d?.found ? String(d.paymentStatus || "") : "");
+        if (d?.found) {
+          setServerAmounts({
+            amountNPR: typeof d.amountNPR === "number" ? d.amountNPR : null,
+            amountUSD: typeof d.amountUSD === "number" ? d.amountUSD : null,
+            currency: d.currency === "USD" || d.currency === "NPR" ? d.currency : null,
+          });
+        }
+      })
       .catch(() => !cancelled && setOrderStatus(""));
     return () => {
       cancelled = true;
     };
   }, [id]);
+  const currency = serverAmounts?.currency || urlCurrency;
+  const serverAmount = currency === "USD" ? serverAmounts?.amountUSD : serverAmounts?.amountNPR;
+  const amount = serverAmount != null ? String(serverAmount) : urlAmount;
   const isVerifiedPaid = orderStatus === "PAID";
   // hold: 72h free hold · confirmed: payment verified · review: proof received (receipt / QR
   // screenshot), waiting for the team · pay: nothing received yet, show how to pay + upload

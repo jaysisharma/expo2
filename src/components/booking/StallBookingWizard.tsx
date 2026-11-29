@@ -1659,14 +1659,14 @@ export default function StallBookingWizard() {
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <span className="font-bold text-sm text-slate-900">
-                        International Exhibitor Notice
+                        How International Exhibitors Pay
                       </span>
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
-                        Card Gateway Under Construction
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-200">
+                        USD · SWIFT Wire
                       </span>
                     </div>
                     <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                      Online credit card payments are currently unavailable. You can reserve your stall below and pay by <strong>Bank Transfer (USD SWIFT Wire)</strong> using the official Pro-Forma Invoice we generate for you.
+                      Reserve your stall below and pay by <strong>Bank Transfer (USD SWIFT Wire)</strong> to our Standard Chartered account, using the official Pro-Forma Invoice we generate for you. Then upload your SWIFT advice on your payment page and we confirm your stall once the payment is verified.
                     </p>
                   </div>
                 </div>

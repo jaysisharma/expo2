@@ -741,7 +741,7 @@ Website: https://www.higex.org
       paymentMethod === "card";
 
     // International exhibitors are strictly routed to SWIFT bank transfer / USD pro-forma invoice
-    // Online card checkout is currently under construction.
+    // (No international card gateway: SWIFT wire is the payment method for USD.)
     const effectivePaymentMethod = isInternational ? "bank" : paymentMethod;
 
     // 3. Handle Payment Method Routing
