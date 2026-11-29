@@ -10,7 +10,6 @@ import {
   ArrowRight,
   Store,
   Zap,
-  Mail,
 } from "lucide-react";
 import IDCardBadgePreview from "./IDCardBadgePreview";
 import type { BadgeConfig } from "./AdminBadgeDesigner";
@@ -176,11 +175,6 @@ export default function DelegateRegistration() {
     }
     setFieldErrors({});
 
-    if (registrationRole === "gala" && formData.delegateTier === "international") {
-      setFormError("USD 50 Online Payment gateway is coming soon. Online registration for this tier is temporarily disabled.");
-      return;
-    }
-
     setIsSubmitting(true);
     const prefix =
       registrationRole === "gala"
@@ -205,7 +199,7 @@ export default function DelegateRegistration() {
             country: formData.country,
             passType: formData.delegateTier,
             quantity: 1,
-            paymentMethod: "khalti",
+            paymentMethod: formData.delegateTier === "international" ? "bank" : "khalti",
           }),
         });
         const galaData = await galaRes.json();
@@ -506,30 +500,17 @@ export default function DelegateRegistration() {
                   }`}
               >
                 <span>International · USD 50</span>
-                <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 uppercase tracking-wide border border-amber-200 shrink-0">
-                  Coming Soon
-                </span>
               </button>
             </div>
 
             {formData.delegateTier === "international" && (
-              <div className="p-3 rounded-lg bg-amber-50 border border-amber-300 text-[11px] text-amber-950 space-y-1.5">
-                <div className="flex items-center gap-1.5 font-bold text-amber-900">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
-                  <span>Online USD 50 Payment — Coming Soon</span>
-                </div>
-                <p className="text-[10.5px] text-amber-800 leading-relaxed">
-                  Direct online checkout for USD 50 is under construction and registration for this tier is temporarily disabled. Please select <strong>National · NPR 6,000</strong> or contact the secretariat directly:
+              <div className="p-3 rounded-lg bg-sky-50 border border-sky-200 text-[11px] text-sky-950 space-y-1">
+                <div className="font-bold text-sky-900">Pay by SWIFT bank wire (USD)</div>
+                <p className="text-[10.5px] text-sky-800 leading-relaxed">
+                  USD 50 + 13% VAT. After you reserve, the next page shows our bank details and your booking
+                  reference. Send the wire, then upload your SWIFT advice there. Your entry pass is emailed once the
+                  payment is verified (within 24 hours of receiving the receipt).
                 </p>
-                <div className="pt-0.5">
-                  <a
-                    href="mailto:Shrestha.anup101@gmail.com?subject=International%20Networking%20Dinner%20Inquiry%20(USD%2050)&body=Dear%20Secretariat%2C%0A%0AI%20would%20like%20to%20inquire%20about%20the%20International%20Networking%20Dinner%20Pass%20(USD%2050).%0A%0AThank%20you."
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-900 hover:bg-amber-950 text-white font-mono text-[10.5px] font-bold shadow-2xs cursor-pointer"
-                  >
-                    <Mail className="w-3 h-3 text-amber-300" />
-                    <span>Inquire via Email: Shrestha.anup101@gmail.com</span>
-                  </a>
-                </div>
               </div>
             )}
           </div>
@@ -646,33 +627,7 @@ export default function DelegateRegistration() {
           </div>
         )}
 
-        {registrationRole === "gala" && formData.delegateTier === "international" ? (
-          <div className="space-y-2">
-            <button
-              type="button"
-              disabled={true}
-              className="w-full h-11 rounded-lg bg-slate-200 text-slate-500 text-xs font-bold shadow-none flex items-center justify-center gap-2 cursor-not-allowed border border-slate-300"
-            >
-              <span>USD 50 Online Payment — Coming Soon (Disabled)</span>
-            </button>
-            <p className="text-[11px] text-slate-500 text-center leading-relaxed">
-              Online checkout for USD 50 is not yet active. Please select{" "}
-              <button
-                type="button"
-                onClick={() => setFormData({ ...formData, delegateTier: "national" })}
-                className="font-bold underline text-emerald-700 hover:text-emerald-900 cursor-pointer"
-              >
-                National · NPR 6,000
-              </button>{" "}
-              or email{" "}
-              <a href="mailto:Shrestha.anup101@gmail.com" className="font-bold underline text-amber-900">
-                Shrestha.anup101@gmail.com
-              </a>
-              .
-            </p>
-          </div>
-        ) : (
-          <>
+        <>
             <button
               type="submit"
               disabled={isSubmitting}
@@ -684,10 +639,14 @@ export default function DelegateRegistration() {
             >
               <span>
                 {isSubmitting
-                  ? registrationRole === "gala"
+                  ? registrationRole === "gala" && formData.delegateTier === "international"
+                    ? "Reserving your seat..."
+                    : registrationRole === "gala"
                     ? "Connecting to Khalti..."
                     : "Generating Badge..."
-                  : registrationRole === "gala"
+                  : registrationRole === "gala" && formData.delegateTier === "international"
+                    ? "Reserve Seat · Pay USD by SWIFT"
+                    : registrationRole === "gala"
                     ? "Pay with Khalti (NPR 6,000)"
                     : "Generate Entry Badge"}
               </span>
@@ -695,12 +654,13 @@ export default function DelegateRegistration() {
             </button>
 
             <p className="text-[11px] text-slate-400 text-center">
-              {registrationRole === "gala"
+              {registrationRole === "gala" && formData.delegateTier === "international"
+                ? "Bank details and receipt upload are on the next page · Seat confirmed once payment is verified"
+                : registrationRole === "gala"
                 ? "Secure 256-bit SSL encrypted Khalti ePayment gateway for Royal Tulip Networking Banquet"
                 : "Instant digital QR pass · Complimentary access to BHRIKUTIMANDAP, KATHMANDU, NEPAL"}
             </p>
-          </>
-        )}
+        </>
       </form>
     </div>
   );

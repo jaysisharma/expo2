@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { initializeKhaltiPayment } from '@/lib/khalti';
 import nodemailer from 'nodemailer';
 import fs from 'fs/promises';
@@ -6,9 +6,28 @@ import path from 'path';
 import { attributionFields } from '@/lib/attribution';
 import { addFirebaseInquiry, addFirebaseRegistration, updateFirebaseRegistration } from '@/lib/firebaseDb';
 import { resolveNewOrderId } from '@/lib/orders';
-import { PAYMENT_BANK, PAYMENT_PROOF_EMAIL } from '@/lib/paymentDetails';
+import { PAYMENT_BANK, PAYMENT_PROOF_CC, PAYMENT_PROOF_EMAIL } from '@/lib/paymentDetails';
+import { sendMail } from '@/lib/mailer';
 
 export const dynamic = 'force-dynamic';
+
+const MAX_SEATS = 25;
+const EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,24}$/i;
+
+/** Escapes user input before it goes into an email's HTML. */
+function esc(value: unknown) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+/** Trims and caps free-text input; anything that isn't a string becomes ''. */
+function clean(value: unknown, max: number) {
+  return typeof value === 'string' ? value.trim().slice(0, max) : '';
+}
 
 function createTransporter() {
   const host = process.env.SMTP_HOST || "smtp.gmail.com";
@@ -58,24 +77,39 @@ async function saveAdminData(data: any) {
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const {
-      name,
-      email,
-      phone,
-      organization = '',
-      jobTitle = '',
-      country = 'Nepal',
-      passType = 'national', // 'national' (NPR 6,000) | 'international' (USD 50 -> NPR 6,750)
-      quantity = 1,
-      dietary = 'Standard',
-      specialRequests = '',
-      paymentMethod = 'khalti', // 'khalti' | 'qr'
-    } = body;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ success: false, error: 'Invalid request.' }, { status: 400 });
+    }
+
+    // Every field is length-capped and type-checked: this endpoint is public.
+    const name = clean(body.name, 120);
+    const email = clean(body.email, 254).toLowerCase();
+    const phone = clean(body.phone, 30);
+    const organization = clean(body.organization, 160);
+    const jobTitle = clean(body.jobTitle, 120);
+    const country = clean(body.country, 80) || 'Nepal';
+    const dietary = clean(body.dietary, 60) || 'Standard';
+    const specialRequests = clean(body.specialRequests, 1000);
+    const passType: 'national' | 'international' = body.passType === 'international' ? 'international' : 'national';
+    const paymentMethod = clean(body.paymentMethod, 20) || 'khalti'; // 'khalti' | 'qr' | 'bank'
+    const quantity = Number.parseInt(String(body.quantity ?? 1), 10);
 
     if (!name || !email || !phone) {
       return NextResponse.json(
         { success: false, error: 'Please provide full name, email, and phone number.' },
+        { status: 400 }
+      );
+    }
+    if (!EMAIL_RE.test(email)) {
+      return NextResponse.json({ success: false, error: 'Please provide a valid email address.' }, { status: 400 });
+    }
+    if (phone.replace(/\D/g, '').length < 7) {
+      return NextResponse.json({ success: false, error: 'Please provide a valid phone number.' }, { status: 400 });
+    }
+    if (!Number.isFinite(quantity) || quantity < 1 || quantity > MAX_SEATS) {
+      return NextResponse.json(
+        { success: false, error: `You can reserve between 1 and ${MAX_SEATS} seats per booking.` },
         { status: 400 }
       );
     }
@@ -92,7 +126,7 @@ export async function POST(req: Request) {
     const effectivePaymentMethod: 'bank' | 'khalti' | 'qr' =
       isIntlDelegate || paymentMethod === 'bank' ? 'bank' : paymentMethod === 'khalti' ? 'khalti' : 'qr';
 
-    const qty = Math.max(1, parseInt(String(quantity), 10) || 1);
+    const qty = quantity;
     const unitPriceNPR = passType === 'international' ? 6750 : 6000;
     const unitPriceUSD = passType === 'international' ? 50 : 45;
     const vatRate = 0.13;
@@ -141,6 +175,8 @@ export async function POST(req: Request) {
         vatUSD,
         totalAmountUSD,
         vatRate: '13%',
+        // What this guest actually pays in: USD by SWIFT wire, or NPR
+        currency: isIntlDelegate ? 'USD' : 'NPR',
         dietary,
         specialRequests,
       },
@@ -153,7 +189,11 @@ export async function POST(req: Request) {
             ? 'PENDING_QR_VERIFICATION'
             : 'UNPAID',
       status: 'Pending Payment',
-      screenshotUrl: body.screenshotUrl || '',
+      // Only a QR payment carries a screenshot, and only one our own upload endpoint produced
+      screenshotUrl:
+        effectivePaymentMethod === 'qr' && /^https:\/\/res\.cloudinary\.com\//.test(String(body.screenshotUrl || ''))
+          ? String(body.screenshotUrl).slice(0, 500)
+          : '',
       checkedIn: false,
       registeredAt: new Date().toISOString(),
       ...attributionFields(req),
@@ -223,7 +263,7 @@ export async function POST(req: Request) {
           <tr>
             <td style="padding: 26px 32px;">
               <p style="font-size: 15px; color: #0f172a; margin-top: 0; line-height: 1.6;">
-                Dear <strong>${name}</strong>,
+                Dear <strong>${esc(name)}</strong>,
               </p>
               <p style="font-size: 14px; color: #334155; line-height: 1.6;">
                 Thank you for reserving your seats for the official <strong>VIP Networking Dinner &amp; Banquet</strong> of the Himalayan Green Energy Expo 2027.
@@ -305,6 +345,40 @@ export async function POST(req: Request) {
       }
     } catch (e) {
       console.warn("[gala-dinner] Email setup skipped:", e);
+    }
+
+    // Tell the team a USD wire is on its way, so they can match it against the bank statement.
+    if (effectivePaymentMethod === 'bank') {
+      const teamHtml = `
+      <div style="font-family: Arial, sans-serif; color: #0f172a; max-width: 620px;">
+        <h2 style="margin: 0 0 6px; font-size: 18px;">New SWIFT wire reservation: ${esc(name)} (${esc(orderId)})</h2>
+        <table style="border-collapse: collapse; font-size: 13px; width: 100%;">
+          ${[
+            ['Reference (payment remarks)', orderId],
+            ['Name', name],
+            ['Organization', organization || '-'],
+            ['Email', email],
+            ['Phone', phone],
+            ['Country', country],
+            ['Seats', `${qty} × ${passType}`],
+            ['Expected amount', `USD ${totalAmountUSD.toLocaleString()} (incl. 13% VAT)`],
+            ['Status', 'Awaiting wire. Not confirmed, no pass sent.'],
+          ]
+            .map(
+              ([k, v]) =>
+                `<tr><td style="padding: 6px 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600; white-space: nowrap;">${esc(k)}</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${esc(v)}</td></tr>`
+            )
+            .join('')}
+        </table>
+        <p style="font-size: 12px; color: #475569; margin-top: 14px;">When the money arrives in A/C ${esc(PAYMENT_BANK.accountNumber)}, check the amount and the reference, then open <strong>Admin → Registrations</strong> and click <strong>Mark paid &amp; send pass</strong>. The guest is asked to upload their SWIFT advice; you will get a separate email when they do.</p>
+      </div>`;
+      after(() =>
+        sendMail({
+          to: [PAYMENT_PROOF_EMAIL, PAYMENT_PROOF_CC],
+          subject: `[SWIFT Reservation] ${name} - USD ${totalAmountUSD} (Ref ${orderId})`,
+          html: teamHtml,
+        }).catch((err) => console.error('[gala-dinner] Team wire notification failed:', err))
+      );
     }
 
     const host = req.headers.get("x-forwarded-host") || req.headers.get("host");

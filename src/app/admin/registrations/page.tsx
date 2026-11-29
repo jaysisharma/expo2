@@ -18,6 +18,15 @@ import { sourceLabel } from "@/lib/attribution";
 import IDCardBadgePreview from "@/components/booking/IDCardBadgePreview";
 import { BadgeConfig } from "@/components/booking/AdminBadgeDesigner";
 
+/** What a paid ticket owes, as saved by the server at booking (incl. VAT), e.g. "USD 57". */
+function ticketAmountDue(reg: any): string | null {
+  const t = reg?.ticketDetails;
+  if (!t) return null;
+  const usd = (t.currency || (t.passTier === "international" ? "USD" : "NPR")) === "USD";
+  const n = Number(usd ? t.totalAmountUSD : t.totalAmountNPR);
+  return n > 0 ? `${usd ? "USD" : "NPR"} ${n.toLocaleString()}` : null;
+}
+
 export default function AdminRegistrationsPage() {
   const [data, setData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -182,9 +191,12 @@ export default function AdminRegistrationsPage() {
     reg?.ticketDetails?.category === "Networking Dinner" || /^(GALA-|HHE27-GALA)/i.test(String(reg?.id || ""));
 
   const handleVerifyPayment = async (reg: any) => {
+    const due = ticketAmountDue(reg);
     if (
       !window.confirm(
-        `Confirm you've received the payment for ${reg.name} (${reg.id})?\n\nThis marks the ticket PAID and emails the guest their entry pass.`
+        `Confirm you've received the payment for ${reg.name} (${reg.id})?\n\n` +
+          (due ? `Expected: ${due}${reg.paymentMethod === "bank" ? " by SWIFT wire, with the reference in the remarks" : ""}.\n\n` : "") +
+          `This marks the ticket PAID and emails the guest their entry pass.`
       )
     )
       return;
@@ -498,8 +510,13 @@ export default function AdminRegistrationsPage() {
                               ? "PAID"
                               : reg.paymentStatus === "PROOF_SUBMITTED" || reg.paymentStatus === "PENDING_QR_VERIFICATION"
                               ? "RECEIPT IN · VERIFY"
+                              : reg.paymentStatus === "PENDING_WIRE"
+                              ? "AWAITING SWIFT WIRE"
                               : `UNPAID · ${reg.paymentStatus || "pending"}`}
                           </span>
+                          {ticketAmountDue(reg) && (
+                            <span className="text-[10px] font-mono text-slate-600">{ticketAmountDue(reg)}</span>
+                          )}
                           {reg.screenshotUrl && (
                             <a
                               href={reg.screenshotUrl}

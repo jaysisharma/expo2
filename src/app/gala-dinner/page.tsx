@@ -19,17 +19,8 @@ import {
   Mail,
 } from 'lucide-react';
 import { MountainCrestSvg } from '@/components/ui';
-import { GalaBookingModal } from '@/components/booking/GalaBookingModal';
 
 export default function GalaDinnerPage() {
-  const [isBookingOpen, setIsBookingOpen] = React.useState(false);
-  const [selectedTier, setSelectedTier] = React.useState<'national' | 'international'>('national');
-
-  const openBooking = (tier: 'national' | 'international') => {
-    setSelectedTier(tier);
-    setIsBookingOpen(true);
-  };
-
   const highlights = [
     {
       icon: Users,
@@ -291,13 +282,6 @@ export default function GalaDinnerPage() {
           </div>
         </div>
       </section>
-
-      {/* ── Khalti Gala Pass Booking Modal ── */}
-      <GalaBookingModal
-        isOpen={isBookingOpen}
-        onClose={() => setIsBookingOpen(false)}
-        initialTier={selectedTier}
-      />
     </div>
   );
 }
