@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getStaffOrAdminSession } from "@/lib/session";
+import { tooManyRequests } from "@/lib/rateLimit";
 import fs from "fs";
 import path from "path";
 import { getFirebaseRegistrationById, toggleFirebaseCheckin } from "@/lib/firebaseDb";
@@ -8,7 +9,6 @@ import {
   decryptPassToken,
   generateSecurityChecksum,
   encryptPassToken,
-  PassSecurityPayload,
 } from "@/lib/passSecurity";
 
 export const dynamic = "force-dynamic";
@@ -45,23 +45,28 @@ function saveLocalAdminData(data: any) {
   }
 }
 
+// Fields anyone holding a pass ID may see. Contact details, receipts and payment data
+// are only returned to logged-in gate staff / admins.
+const PUBLIC_FIELDS = ["id", "name", "organization", "jobTitle", "stallNumber", "passType", "role", "country", "checkedIn", "registeredAt"];
+
+function publicView(attendee: any) {
+  const out: Record<string, any> = {};
+  for (const k of PUBLIC_FIELDS) if (attendee[k] !== undefined) out[k] = attendee[k];
+  return out;
+}
+
 export async function GET(req: NextRequest) {
   try {
+    if (tooManyRequests(req, "verify", 30, 60 * 1000)) {
+      return NextResponse.json({ success: false, message: "Too many lookups. Please wait a minute." }, { status: 429 });
+    }
+
     const { searchParams } = new URL(req.url);
     const token = searchParams.get("token")?.trim() || "";
     let id = searchParams.get("id")?.trim() || "";
-    let nameParam = searchParams.get("name")?.trim() || "";
-    let orgParam = searchParams.get("org")?.trim() || "";
-    let roleParam = searchParams.get("role")?.trim() || "";
-    let titleParam = searchParams.get("title")?.trim() || "";
-    let stallParam = searchParams.get("stall")?.trim() || "";
-    let emailParam = searchParams.get("email")?.trim() || "";
-    let phoneParam = searchParams.get("phone")?.trim() || "";
-    let passTypeParam = searchParams.get("passType")?.trim() || "";
-    let tokenVerified = false;
     let tokenIssuedAt: number | undefined;
 
-    // 1. Process cryptographic security token if provided
+    // 1. A pass token must decrypt with our key; it only tells us which record to look up
     if (token) {
       const decrypted = decryptPassToken(token);
       if (!decrypted) {
@@ -74,62 +79,34 @@ export async function GET(req: NextRequest) {
           { status: 403 }
         );
       }
-      tokenVerified = true;
       tokenIssuedAt = decrypted.iat;
       id = decrypted.id || id;
-      nameParam = decrypted.name || nameParam;
-      orgParam = decrypted.organization || orgParam;
-      roleParam = decrypted.role || roleParam;
-      titleParam = decrypted.jobTitle || titleParam;
-      stallParam = decrypted.stallNumber || stallParam;
-      emailParam = decrypted.email || emailParam;
-      phoneParam = decrypted.phone || phoneParam;
-      passTypeParam = decrypted.passType || passTypeParam;
     }
 
-    if (!id && !nameParam) {
+    if (!id || !/^[A-Za-z0-9-]{4,40}$/.test(id)) {
+      return NextResponse.json({ success: false, message: "No valid accreditation ID or security token provided." }, { status: 400 });
+    }
+
+    // 2. A pass is only valid if its registration exists. Nothing is ever built from URL parameters.
+    let attendee: any = null;
+    try {
+      attendee = await getFirebaseRegistrationById(id);
+    } catch (err) {
+      console.warn("[verify API] Firestore lookup failed:", err);
+    }
+    if (!attendee) {
+      const localData = readLocalAdminData();
+      attendee = localData?.registrations?.find((r: any) => r.id && r.id.toLowerCase() === id.toLowerCase()) || null;
+    }
+    if (!attendee) {
       return NextResponse.json(
-        { success: false, message: "No accreditation ID, security token, or attendee name provided." },
-        { status: 400 }
+        { success: false, notFound: true, message: "No registration with this pass ID. Do not admit; send to the registration desk." },
+        { status: 404 }
       );
     }
 
-    let attendee: any = null;
-
-    // 1. Try Firebase Firestore
-    if (id) {
-      try {
-        const fbDoc = await getFirebaseRegistrationById(id);
-        if (fbDoc) {
-          attendee = fbDoc;
-        }
-      } catch (err) {
-        console.warn("[verify API] Firestore lookup failed:", err);
-      }
-    }
-
-    // 2. Try local adminData.json (Exact ID match only)
-    if (!attendee && id) {
-      const localData = readLocalAdminData();
-      if (localData?.registrations) {
-        attendee = localData.registrations.find(
-          (r: any) => r.id && r.id.toLowerCase() === id.toLowerCase()
-        );
-      }
-    }
-
-    // 2b. Only if NO id was provided, fallback to email lookup
-    if (!attendee && !id && emailParam) {
-      const localData = readLocalAdminData();
-      if (localData?.registrations) {
-        attendee = localData.registrations.find(
-          (r: any) => r.email && r.email.toLowerCase() === emailParam.toLowerCase()
-        );
-      }
-    }
-
     // A paid ticket (Networking Dinner) is not a valid pass until its payment is verified
-    if (attendee && isPaidTicketOrder(attendee) && attendee.paymentStatus !== "PAID") {
+    if (isPaidTicketOrder(attendee) && attendee.paymentStatus !== "PAID") {
       return NextResponse.json(
         {
           success: false,
@@ -139,42 +116,36 @@ export async function GET(req: NextRequest) {
         { status: 402 }
       );
     }
-    // Never vouch for a paid ticket that isn't in the database
-    if (!attendee && isPaidTicketOrder({ id })) {
-      return NextResponse.json({ success: false, message: "Ticket not found." }, { status: 404 });
-    }
 
-    // 3. Fallback to URL parameters if not found in database
-    if (attendee) {
-      // Merge with query parameters if some fields are missing
-      if (!attendee.jobTitle && titleParam) attendee.jobTitle = titleParam;
-      if (!attendee.stallNumber && stallParam) attendee.stallNumber = stallParam;
-      if (!attendee.phone && phoneParam) attendee.phone = phoneParam;
-      if (!attendee.organization && orgParam) attendee.organization = orgParam;
-      if (!attendee.passType && passTypeParam) attendee.passType = passTypeParam;
+    const isStaff = !!(await getStaffOrAdminSession(req));
+    const securityChecksum = generateSecurityChecksum(attendee.id);
+    // Only a pass holder (who already has the token) or staff get a token back
+    const secureToken =
+      token ||
+      (isStaff
+        ? encryptPassToken({
+            id: attendee.id,
+            name: attendee.name,
+            organization: attendee.organization,
+            jobTitle: attendee.jobTitle,
+            stallNumber: attendee.stallNumber,
+            email: attendee.email,
+            phone: attendee.phone,
+            passType: attendee.passType,
+            role: attendee.role,
+            iat: Date.now(),
+          })
+        : undefined);
 
-      const securityChecksum = generateSecurityChecksum(attendee.id || id);
-      const secureToken = token || encryptPassToken({
-        id: attendee.id,
-        name: attendee.name,
-        organization: attendee.organization,
-        jobTitle: attendee.jobTitle,
-        stallNumber: attendee.stallNumber,
-        email: attendee.email,
-        phone: attendee.phone,
-        passType: attendee.passType,
-        role: attendee.role,
-        iat: tokenIssuedAt || Date.now(),
-      });
-
-      return NextResponse.json({
+    return NextResponse.json(
+      {
         success: true,
         source: "database",
         attendee: {
-          ...attendee,
+          ...(isStaff ? attendee : publicView(attendee)),
           securityChecksum,
-          secureToken,
-          tokenVerified: true,
+          ...(secureToken ? { secureToken } : {}),
+          tokenVerified: Boolean(token),
         },
         antiCounterfeit: {
           verified: true,
@@ -183,61 +154,12 @@ export async function GET(req: NextRequest) {
           issuedAt: tokenIssuedAt ? new Date(tokenIssuedAt).toISOString() : attendee.registeredAt,
           alreadyCheckedIn: Boolean(attendee.checkedIn),
         },
-      });
-    }
-
-    // If ID or name was provided in URL query parameters, return fallback attendee record
-    if (nameParam || id) {
-      const fallbackAttendee = {
-        id: id || "HHE27-VERIFIED",
-        name: nameParam || "Registered Attendee",
-        organization: orgParam || "Himalayan Green Energy Expo",
-        jobTitle: titleParam || "",
-        stallNumber: stallParam || "",
-        email: emailParam || "",
-        phone: phoneParam || "",
-        role: roleParam || (stallParam ? "exhibitor" : "visitor"),
-        passType: passTypeParam || (roleParam === "exhibitor" ? "Official Exhibitor Pass" : roleParam === "gala" ? "Networking Dinner Pass" : "Trade Visitor Pass"),
-        country: "Nepal",
-        checkedIn: false,
-        registeredAt: tokenIssuedAt ? new Date(tokenIssuedAt).toISOString() : new Date().toISOString(),
-      };
-
-      const securityChecksum = generateSecurityChecksum(fallbackAttendee.id);
-      const secureToken = token || encryptPassToken({
-        ...fallbackAttendee,
-        iat: tokenIssuedAt || Date.now(),
-      });
-
-      return NextResponse.json({
-        success: true,
-        source: "parameters",
-        attendee: {
-          ...fallbackAttendee,
-          securityChecksum,
-          secureToken,
-          tokenVerified: tokenVerified,
-        },
-        antiCounterfeit: {
-          verified: true,
-          algorithm: "AES-256-GCM / HMAC-SHA256",
-          checksum: securityChecksum,
-          issuedAt: fallbackAttendee.registeredAt,
-          alreadyCheckedIn: false,
-        },
-      });
-    }
-
-    return NextResponse.json(
-      { success: false, message: "Accreditation record not found." },
-      { status: 404 }
+      },
+      { headers: { "Cache-Control": "no-store" } }
     );
   } catch (error: any) {
     console.error("[verify API] Error:", error);
-    return NextResponse.json(
-      { success: false, message: error?.message || "Internal server error" },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });
   }
 }
 

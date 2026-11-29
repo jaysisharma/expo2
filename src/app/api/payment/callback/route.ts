@@ -32,7 +32,10 @@ export async function GET(request: Request) {
     if (!isDev) {
       if (expected === null) problems.push("no stored amount for this order");
       else if (Number(verification.total_amount) < expected) problems.push(`paid ${verification.total_amount}, expected ${expected}`);
-      if (expectedPidx && expectedPidx !== pidx) problems.push("payment belongs to a different checkout");
+      // Every Khalti checkout saves its pidx on the order, so a missing or different pidx means
+      // someone is replaying a payment made for another order
+      if (!expectedPidx) problems.push("order has no Khalti checkout");
+      else if (expectedPidx !== pidx) problems.push("payment belongs to a different checkout");
     }
     if (problems.length) {
       console.error(`[payment/callback] Not confirming ${purchase_order_id}: ${problems.join("; ")}`);
@@ -65,7 +68,10 @@ export async function GET(request: Request) {
 
       return NextResponse.redirect(successUrl);
     } else {
-      await markOrderPaymentStatus(purchase_order_id, "FAILED", pidx);
+      // Only the checkout that belongs to this order may mark it failed
+      if (expectedPidx && expectedPidx === pidx) {
+        await markOrderPaymentStatus(purchase_order_id, "FAILED", pidx);
+      }
       return NextResponse.redirect(
         new URL(
           `/payment/failed?id=${encodeURIComponent(purchase_order_id)}&gateway=khalti&reason=${encodeURIComponent(

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { tooManyRequests } from "@/lib/rateLimit";
 import { getAdminSession } from "@/lib/session";
 import { deliverPass, findRegistration } from "@/lib/passDelivery";
 import { isPaidTicketOrder } from "@/lib/orders";
@@ -24,6 +25,10 @@ export async function POST(req: NextRequest) {
     const passId = typeof body.passId === "string" ? body.passId.trim() : "";
     if (!passId) {
       return NextResponse.json({ success: false, message: "Missing passId." }, { status: 400 });
+    }
+
+    if (!(await getAdminSession(req)) && tooManyRequests(req, "send-pass", 5, 60 * 60 * 1000, passId)) {
+      return NextResponse.json({ success: false, message: "Too many requests. Please try again later." }, { status: 429 });
     }
 
     // Pass details always come from the stored registration, never from the request,

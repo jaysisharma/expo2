@@ -38,7 +38,15 @@ const nextConfig: NextConfig = {
     );
   },
   async headers() {
-    return Object.values(PDF_DOCS).flatMap((doc) =>
+    const securityHeaders = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(self)" },
+      // Restricts framing and plugins without blocking the site's third-party scripts/images
+      { key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
+    ];
+    const pdfHeaders = Object.values(PDF_DOCS).flatMap((doc) =>
       [doc.url, ...doc.aliases].map((source) => ({
         source,
         headers: [
@@ -48,6 +56,8 @@ const nextConfig: NextConfig = {
         ],
       })),
     );
+    // The image proxy sets its own stricter CSP (sandbox), so it is left out of the site-wide one
+    return [{ source: "/((?!api/proxy-image).*)", headers: securityHeaders }, ...pdfHeaders];
   },
 };
 

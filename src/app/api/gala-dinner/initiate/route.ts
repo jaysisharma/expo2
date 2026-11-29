@@ -1,4 +1,5 @@
 import { NextResponse, after } from 'next/server';
+import { tooManyRequests } from '@/lib/rateLimit';
 import { initializeKhaltiPayment } from '@/lib/khalti';
 import nodemailer from 'nodemailer';
 import fs from 'fs/promises';
@@ -111,6 +112,13 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { success: false, error: `You can reserve between 1 and ${MAX_SEATS} seats per booking.` },
         { status: 400 }
+      );
+    }
+
+    if (tooManyRequests(req, "dinner-booking", 5, 60 * 60 * 1000, email)) {
+      return NextResponse.json(
+        { success: false, error: 'Too many bookings from this connection or email. Please try again later or contact the secretariat.' },
+        { status: 429 }
       );
     }
 
