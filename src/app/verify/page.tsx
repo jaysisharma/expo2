@@ -66,6 +66,7 @@ function VerifyContent() {
   const [checkinLoading, setCheckinLoading] = useState(false);
   const [tamperedError, setTamperedError] = useState(false);
   const [failMessage, setFailMessage] = useState<string | null>(null);
+  const [paymentPendingError, setPaymentPendingError] = useState(false);
 
   useEffect(() => {
     async function checkStaffAuth() {
@@ -107,49 +108,24 @@ function VerifyContent() {
         const isPaidTicketId = /^(GALA-|HHE27-GALA)/i.test(idParam || "");
         if (res.status === 403 || data.tampered || res.status === 402 || data.paymentPending || (isPaidTicketId && !data.success)) {
           setTamperedError(true);
-          setFailMessage(data.paymentPending || res.status === 402 ? data.message || null : null);
+          const pending = Boolean(data.paymentPending || res.status === 402);
+          setPaymentPendingError(pending);
+          setFailMessage(pending ? data.message || null : null);
           setLoading(false);
           return;
         }
 
         if (data.success && data.attendee) {
           setAttendee(data.attendee);
-        } else if (nameParam || idParam) {
-          // Graceful fallback to provided query data
-          setAttendee({
-            id: idParam || "HHE27-255298",
-            name: nameParam || "Registered Attendee",
-            organization: orgParam || "Himalayan Green Energy Expo",
-            jobTitle: titleParam || "",
-            stallNumber: stallParam || "",
-            email: emailParam || "",
-            phone: phoneParam || "",
-            country: "Nepal",
-            passType: passTypeParam || (roleParam === "exhibitor" ? "Official Exhibitor Pass" : "Trade Visitor Pass"),
-            role: roleParam || "visitor",
-            checkedIn: false,
-          });
+        } else {
+          // Never show a pass that the server could not find: that is how forged passes looked real
+          setTamperedError(true);
+          setFailMessage(data.message || "This pass could not be verified.");
         }
       } catch (err) {
         console.warn("Verify fetch error", err);
-        if (/^(GALA-|HHE27-GALA)/i.test(idParam || "")) {
-          // Can't confirm a paid ticket offline
-          setTamperedError(true);
-        } else if (nameParam || idParam) {
-          setAttendee({
-            id: idParam || "HHE27-255298",
-            name: nameParam || "Registered Attendee",
-            organization: orgParam || "Himalayan Green Energy Expo",
-            jobTitle: titleParam || "",
-            stallNumber: stallParam || "",
-            email: emailParam || "",
-            phone: phoneParam || "",
-            country: "Nepal",
-            passType: passTypeParam || "Trade Visitor Pass",
-            role: roleParam || "visitor",
-            checkedIn: false,
-          });
-        }
+        setTamperedError(true);
+        setFailMessage("Could not reach the verification server. Check the connection and scan again.");
       } finally {
         setLoading(false);
       }
@@ -407,7 +383,7 @@ function VerifyContent() {
             <AlertCircle className="w-6 h-6" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-lg font-bold text-slate-900">{failMessage ? "Payment Not Verified" : "Verification Failed"}</h2>
+            <h2 className="text-lg font-bold text-slate-900">{paymentPendingError ? "Payment Not Verified" : "Verification Failed"}</h2>
             <p className="text-xs text-slate-600 leading-relaxed">
               {failMessage ||
                 "This pass token could not be verified by the official registry. Please present your original registration email at the venue desk."}

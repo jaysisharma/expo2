@@ -6,7 +6,8 @@ import path from "path";
 import savedFloorPlanFallback from "@/data/savedCustomFloorPlan.json";
 import { PARTICIPATION_PACKAGES } from "@/data/participationPackages";
 import { getFirebaseBoothOverrides, getFirebaseFloorPlan, getFirebaseSettings } from "./firebaseDb";
-import { DEFAULT_PRIME_SURCHARGE_PERCENT, quoteBooking, type PricingInputs } from "./stallPricing";
+import { DEFAULT_PRIME_SURCHARGE_PERCENT, isActualStall, quoteBooking, type PricingInputs } from "./stallPricing";
+import { officialStalls } from "@/data/officialFloorPlanData";
 
 async function readLocalJson(file: string): Promise<any | null> {
   for (const p of [path.join(process.cwd(), "data", file), path.join(process.cwd(), "src", "data", file)]) {
@@ -50,5 +51,20 @@ export async function quoteBookingOnServer(stallNumbers: string[], packageId: un
   if (pkg && pkg.type === "sponsor" && stallNumbers.length > pkg.spaceCount) {
     throw new Error(`The ${pkg.name} package includes ${pkg.spaceCount} stall${pkg.spaceCount === 1 ? "" : "s"}.`);
   }
-  return quoteBooking(stallNumbers, sponsorPackageId, await loadPricingInputs());
+  const inputs = await loadPricingInputs();
+  // Only real stalls on the floor plan can be booked (otherwise made-up numbers get "reserved")
+  const unknown = stallNumbers.filter((num) => {
+    const n = num.trim().toLowerCase();
+    const onPlan = inputs.elements.some(
+      (el: any) => isActualStall(el) && ((el.number && el.number.trim().toLowerCase() === n) || (el.id && el.id.trim().toLowerCase() === n))
+    );
+    return !onPlan && !officialStalls.some((s) => s.id.toLowerCase() === n || s.number.toLowerCase() === n);
+  });
+  if (unknown.length > 0) {
+    throw new Error(`Stall ${unknown.join(", ")} is not on the floor plan. Please choose stalls from the floor plan.`);
+  }
+  if (new Set(stallNumbers.map((n) => n.trim().toLowerCase())).size !== stallNumbers.length) {
+    throw new Error("The same stall was selected twice.");
+  }
+  return quoteBooking(stallNumbers, sponsorPackageId, inputs);
 }

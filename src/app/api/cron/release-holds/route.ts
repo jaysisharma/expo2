@@ -15,8 +15,10 @@ import { HOLD_STATUS } from "@/lib/stallAvailability";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// "PENDING_EMAIL_CONFIRMATION" is what bookings made before the online flow were saved as
-const UNPAID_BOOKING_STATUSES = new Set(["PENDING_PAYMENT", "PENDING_EMAIL_CONFIRMATION"]);
+// Bookings still waiting for money: "Book" (PENDING_PAYMENT; PENDING_EMAIL_CONFIRMATION is the
+// older name), bank / SWIFT (PENDING_WIRE) and Khalti checkouts that were never completed.
+// PROOF_SUBMITTED and PAID are never released.
+const UNPAID_BOOKING_STATUSES = new Set(["PENDING_PAYMENT", "PENDING_EMAIL_CONFIRMATION", "PENDING_WIRE", "INITIATED", "UNPAID", "FAILED"]);
 
 const isExpired = (holdExpiresAt: unknown, now: number) => {
   if (typeof holdExpiresAt !== "string" || !holdExpiresAt) return false;

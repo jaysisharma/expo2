@@ -12,6 +12,7 @@ import {
   saveFirebaseFloorPlan,
   getFirebaseBoothOverrides,
   claimFirebaseBooths,
+  setFirebaseBoothOverride,
 } from "@/lib/firebaseDb";
 import { effectiveStallStatus, findOverride, HOLD_STATUS, isStatusTaken, BOOKING_PAYMENT_MINUTES } from "@/lib/stallAvailability";
 import { attributionFields } from "@/lib/attribution";
@@ -21,6 +22,20 @@ import { PAYMENT_BANK, PAYMENT_PROOF_CC, PAYMENT_PROOF_EMAIL, PAYMENT_QR_ABSOLUT
 const BOOKING_TEAM_EMAILS = [PAYMENT_PROOF_EMAIL, PAYMENT_PROOF_CC];
 import { resolveNewOrderId, saveStallBooking } from "@/lib/orders";
 import { quoteBookingOnServer } from "@/lib/stallPricingServer";
+import { PARTICIPATION_PACKAGES } from "@/data/participationPackages";
+import { getFirebaseStallBookings } from "@/lib/firebaseDb";
+import { tooManyRequests } from "@/lib/rateLimit";
+
+/** Hours an unpaid bank / SWIFT reservation stays Reserved before it is released (unless a receipt is uploaded). */
+const BANK_RESERVATION_HOURS = 72;
+/** Minutes a Khalti checkout keeps the stall while the exhibitor pays. */
+const KHALTI_RESERVATION_MINUTES = 60;
+/** Unpaid bookings one email / phone may have open at once. */
+const MAX_OPEN_UNPAID_BOOKINGS = 2;
+const OPEN_UNPAID_STATUSES = new Set(["PENDING_PAYMENT", "PENDING_EMAIL_CONFIRMATION", "FREE_HOLD_72H", "PENDING_WIRE", "INITIATED", "UNPAID"]);
+const FREE_HOLD_STATUSES = new Set(["FREE_HOLD_72H", "HOLD_EXPIRED"]);
+const EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,24}$/i;
+const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +70,13 @@ async function findTakenStalls(stallNumbers: string[]): Promise<string[]> {
     const override = findOverride(overrides, num, el?.number, el?.id);
     return isStatusTaken(effectiveStallStatus(override, el?.status));
   });
+}
+
+/** Same rule the payment routing below uses: such bookings pay by SWIFT wire. */
+function isInternationalRequest(country: string, specialRequirements: string, paymentMethod: string) {
+  const c = (country || "").trim().toLowerCase();
+  const domestic = c === "" || c.includes("nepal") || c.includes("ktm") || c.includes("kathmandu");
+  return !domestic || specialRequirements.toLowerCase().includes("[international exhibitor]") || paymentMethod === "intl_card" || paymentMethod === "card";
 }
 
 async function getAdminData() {
@@ -173,25 +195,30 @@ async function saveAdminData(data: any) {
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const {
-      bookingId,
-      stallNumbers = [],
-      contactPerson,
-      email,
-      phone,
-      company,
-      country = "Nepal",
-      fasciaName,
-      boothType = "Shell Scheme",
-      powerOption = "Standard 15A Included",
-      industryCategory = "Turbines & Electro-Mechanical",
-      specialRequirements = "",
-      paymentMethod = "khalti", // 'khalti' | 'bank' | 'hold_72h'
-      packageName,
-      packageType,
-      packagePerks = [],
-    } = body;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ success: false, error: "Invalid request." }, { status: 400 });
+    }
+    // Public endpoint: every text field is type-checked and length-capped
+    const bookingId = body.bookingId;
+    const stallNumbers = body.stallNumbers ?? [];
+    const contactPerson = clean(body.contactPerson, 120);
+    const email = clean(body.email, 254).toLowerCase();
+    const phone = clean(body.phone, 30);
+    const company = clean(body.company, 160);
+    const country = clean(body.country, 80) || "Nepal";
+    const fasciaName = clean(body.fasciaName, 120);
+    const boothType = clean(body.boothType, 60) || "Shell Scheme";
+    const powerOption = clean(body.powerOption, 80) || "Standard 15A Included";
+    const industryCategory = clean(body.industryCategory, 120) || "Turbines & Electro-Mechanical";
+    const specialRequirements = clean(body.specialRequirements, 1000);
+    const paymentMethod = clean(body.paymentMethod, 20) || "khalti"; // 'khalti' | 'bank' | 'book' | 'hold_72h'
+    // Package name and perks come from our own package list, never from the browser
+    // (they are printed in the official confirmation email)
+    const pkgDef = PARTICIPATION_PACKAGES.find((p) => p.id === body.packageId);
+    const packageName = pkgDef && pkgDef.type !== "custom" ? pkgDef.name : undefined;
+    const packageType = pkgDef ? pkgDef.type : "stall";
+    const packagePerks: string[] = pkgDef ? pkgDef.perks : [];
 
     if (!email || !phone || !stallNumbers || stallNumbers.length === 0) {
       return NextResponse.json(
@@ -201,6 +228,18 @@ export async function POST(req: Request) {
     }
     if (!Array.isArray(stallNumbers) || stallNumbers.length > 20 || stallNumbers.some((s: unknown) => typeof s !== "string" || s.length > 20)) {
       return NextResponse.json({ success: false, error: "Invalid stall selection" }, { status: 400 });
+    }
+    if (!EMAIL_RE.test(email)) {
+      return NextResponse.json({ success: false, error: "Please provide a valid email address." }, { status: 400 });
+    }
+    if (phone.replace(/\D/g, "").length < 7) {
+      return NextResponse.json({ success: false, error: "Please provide a valid phone number." }, { status: 400 });
+    }
+    if (tooManyRequests(req, "stall-booking", 5, 60 * 60 * 1000, email)) {
+      return NextResponse.json(
+        { success: false, error: "Too many booking attempts. Please wait an hour or contact the secretariat." },
+        { status: 429 }
+      );
     }
 
     // The price is recalculated from the admin-configured floor plan / stall prices —
@@ -242,6 +281,36 @@ export async function POST(req: Request) {
     const paymentDueBy = isOnlineBooking
       ? new Date(Date.now() + BOOKING_PAYMENT_MINUTES * 60 * 1000).toISOString()
       : undefined;
+    // Bank / SWIFT and Khalti reservations also expire unless paid or a receipt is uploaded,
+    // so nobody can lock stalls indefinitely without paying
+    const minutesToHold = isHold72h
+      ? 0
+      : isOnlineBooking
+        ? BOOKING_PAYMENT_MINUTES
+        : paymentMethod === "khalti" && !isInternationalRequest(country, specialRequirements, paymentMethod)
+          ? KHALTI_RESERVATION_MINUTES
+          : BANK_RESERVATION_HOURS * 60;
+    const reservationExpiresAt = minutesToHold ? new Date(Date.now() + minutesToHold * 60 * 1000).toISOString() : "";
+
+    // One contact can't sit on the floor plan: cap open unpaid bookings, and allow only one free hold
+    const phoneDigits = phone.replace(/\D/g, "");
+    const sameContact = ((await getFirebaseStallBookings().catch(() => null)) || []).filter(
+      (b: any) =>
+        String(b.email || "").trim().toLowerCase() === email ||
+        (phoneDigits.length >= 7 && String(b.phone || "").replace(/\D/g, "") === phoneDigits)
+    );
+    if (isHold72h && sameContact.some((b: any) => FREE_HOLD_STATUSES.has(String(b.paymentStatus || "")))) {
+      return NextResponse.json(
+        { success: false, error: "A 72-hour free hold has already been used for this email or phone. Please book and pay, or contact the secretariat." },
+        { status: 409 }
+      );
+    }
+    if (sameContact.filter((b: any) => OPEN_UNPAID_STATUSES.has(String(b.paymentStatus || ""))).length >= MAX_OPEN_UNPAID_BOOKINGS) {
+      return NextResponse.json(
+        { success: false, error: "You already have unpaid bookings open. Please pay or upload a receipt for them first, or contact the secretariat." },
+        { status: 409 }
+      );
+    }
 
     // Claim the stalls atomically before recording anything, so a stall that is already
     // booked, reserved or on a live hold can't be taken over by a second booking.
@@ -254,7 +323,7 @@ export async function POST(req: Request) {
         bookingRef: orderId,
         is72hHold: isHold72h,
         holdExpiresAt: holdExpiresAt || "",
-        reservationExpiresAt: paymentDueBy || "",
+        reservationExpiresAt,
       },
       knownTaken
     );
@@ -295,6 +364,7 @@ export async function POST(req: Request) {
       is72hHold: isHold72h,
       holdExpiresAt,
       ...(paymentDueBy ? { paymentDueBy } : {}),
+      ...(reservationExpiresAt ? { reservationExpiresAt } : {}),
       paymentStatus: isHold72h
         ? "FREE_HOLD_72H"
         : isOnlineBooking
@@ -474,9 +544,8 @@ export async function POST(req: Request) {
 
       const subjectLine = isHold72h
         ? `[72-Hour Free Hold Confirmed] Ref: ${orderId} · ${resolvedPackageName || `Stall ${stallListStr}`} | Himalayan Green Energy Expo 2027`
-        : isOnlineBooking
-        ? `[Booking Received - Payment Pending] Ref: ${orderId} · ${resolvedPackageName || `Stall ${stallListStr}`} | Himalayan Green Energy Expo 2027`
-        : `${isSponsorTier ?`${resolvedPackageName} Confirmed` : "Stall Reservation Confirmed"} [Ref: ${orderId}] | Himalayan Green Energy Expo 2027`;
+        // Nothing is confirmed until the money is verified, so bank / SWIFT bookings say "payment pending" too
+        : `[Booking Received - Payment Pending] Ref: ${orderId} · ${resolvedPackageName || `Stall ${stallListStr}`} | Himalayan Green Energy Expo 2027`;
 
       const perksHtml = Array.isArray(packagePerks) && packagePerks.length > 0
         ? `
@@ -666,18 +735,25 @@ Website: https://www.higex.org
       // after(): finish sending once the response is out, without Vercel cutting it off.
       // "Book" is not confirmed at this point, so no emails yet: the exhibitor and the team
       // are emailed when the receipt is uploaded (/api/payment/receipt).
+      // Khalti: the exhibitor is on their way to pay and may cancel, so they get no email yet;
+      // the team is told a checkout started (a completed payment marks the stalls Booked).
+      const isKhaltiCheckout = !isHold72h && paymentMethod === "khalti" && !isInternationalRequest(country, specialRequirements, paymentMethod);
       if (!isOnlineBooking) after(async () => {
         await Promise.all([
-          sendBookingConfirmationEmail({
-            toEmail: email,
-            subject: subjectLine,
-            htmlContent: emailHtml,
-            textContent: textFallback,
-          }).catch((err) => console.warn("[stall-booking] Exhibitor email error:", err)),
+          ...(isKhaltiCheckout
+            ? []
+            : [
+                sendBookingConfirmationEmail({
+                  toEmail: email,
+                  subject: subjectLine,
+                  htmlContent: emailHtml,
+                  textContent: textFallback,
+                }).catch((err) => console.warn("[stall-booking] Exhibitor email error:", err)),
+              ]),
           ...BOOKING_TEAM_EMAILS.map((to) =>
             sendBookingConfirmationEmail({
               toEmail: to,
-              subject: `[New ${isHold72h ? "Hold" : "Booking"}] Stall ${stallListStr} - ${company || contactPerson} (Ref ${orderId})`,
+              subject: `[${isHold72h ? "New Hold" : isKhaltiCheckout ? "Khalti Checkout Started" : "New Booking - Payment Pending"}] Stall ${stallListStr} - ${company || contactPerson} (Ref ${orderId})`,
               htmlContent: teamHtml,
               textContent: teamText,
             }).catch((err) => console.warn("[stall-booking] Team notification error:", err))
@@ -793,6 +869,20 @@ Website: https://www.higex.org
         });
       } catch (err: any) {
         console.error("Khalti initialization error:", err);
+        // The checkout never started: give the stalls back straight away and mark the booking failed
+        await Promise.all(
+          stallNumbers.map((num: string) =>
+            setFirebaseBoothOverride(num, {
+              status: "Available",
+              exhibitorName: "",
+              bookingRef: "",
+              is72hHold: false,
+              holdExpiresAt: "",
+              reservationExpiresAt: "",
+            }).catch(() => {})
+          )
+        );
+        await saveStallBooking({ id: orderId, paymentStatus: "FAILED", bookingStatus: "Khalti checkout failed" }).catch(() => {});
         return NextResponse.json(
           {
             success: false,

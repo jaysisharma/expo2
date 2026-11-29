@@ -137,7 +137,7 @@ export async function verifyKhaltiPayment(pidx: string): Promise<KhaltiVerifyRes
   if (!pidx) throw new Error('Missing pidx');
 
   // If generated via the simulated checkout portal (local development only)
-  if (ALLOW_SIMULATED_PAYMENTS && pidx.startsWith('KHALTI_') || pidx.startsWith('KHALTI_CHECKOUT_') || pidx.startsWith('KHALTI_DEV_')) {
+  if (ALLOW_SIMULATED_PAYMENTS && (pidx.startsWith('KHALTI_') || pidx.startsWith('KHALTI_CHECKOUT_') || pidx.startsWith('KHALTI_DEV_'))) {
     return {
       pidx,
       total_amount: 0,

@@ -1,4 +1,5 @@
 import { NextResponse, after } from "next/server";
+import { tooManyRequests } from "@/lib/rateLimit";
 import type { UploadApiResponse } from "cloudinary";
 import cloudinary from "@/lib/cloudinary";
 import { sendMail } from "@/lib/mailer";
@@ -45,6 +46,10 @@ export async function POST(req: Request) {
     const file = form.get("file");
 
     if (!/^[A-Z0-9-]{6,40}$/.test(bookingId)) return bad("Please enter your booking reference ID.");
+    // Stops guessing reference / email pairs and receipt spam
+    if (tooManyRequests(req, "receipt", 10, 60 * 60 * 1000)) {
+      return bad("Too many upload attempts. Please wait an hour or email the receipt to the secretariat.", 429);
+    }
     if (!email) return bad("Please enter the email address you booked with.");
     if (!(file instanceof File) || file.size === 0) return bad("Please choose your receipt file.");
     if (file.size > MAX_BYTES || !ALLOWED_TYPES.test(file.type)) {

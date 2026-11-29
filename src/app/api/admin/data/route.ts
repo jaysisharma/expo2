@@ -6,6 +6,9 @@ import { exhibitorsData } from "@/data/exhibitors";
 import { speakersData } from "@/data/speakers";
 import { attributionFields } from "@/lib/attribution";
 import { getAdminSession } from "@/lib/session";
+import { tooManyRequests } from "@/lib/rateLimit";
+
+const REG_EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,24}$/i;
 import { findOrder, markOrderPaymentStatus } from "@/lib/orders";
 
 // A stall status set by an admin is a manual decision: stop the automatic payment-deadline
@@ -169,6 +172,27 @@ async function saveAdminData(data: any) {
   return saveQueue;
 }
 
+// What visitors may see of stall / package overrides: availability and display data only.
+// Contact details and booking references stay admin-only (a booking ref + email is what
+// authorises a receipt upload).
+const PUBLIC_BOOTH_FIELDS = [
+  "status", "exhibitorName", "boothNumber", "dimensions", "sizeSqM", "isPrime",
+  "priceNPR", "priceUSD", "primeChargeNPR", "primeChargeUSD",
+  "is72hHold", "holdExpiresAt", "reservationExpiresAt", "updatedAt",
+];
+const PUBLIC_PACKAGE_FIELDS = ["packageId", "packageName", "status", "is72hHold", "holdExpiresAt", "deleted", "updatedAt"];
+
+function publicOverrides(overrides: Record<string, any> | undefined, fields: string[]) {
+  const out: Record<string, any> = {};
+  for (const [key, value] of Object.entries(overrides || {})) {
+    if (!value || typeof value !== "object") continue;
+    const kept: Record<string, any> = {};
+    for (const f of fields) if (value[f] !== undefined) kept[f] = value[f];
+    out[key] = kept;
+  }
+  return out;
+}
+
 // Pass types the public registration form may create without payment
 function publicPassType(requested: unknown) {
   const value = typeof requested === "string" ? requested.trim() : "";
@@ -195,8 +219,8 @@ export async function GET(req: Request) {
           success: true,
           data: {
             news: data.news || [],
-            boothOverrides: data.boothOverrides || {},
-            packageOverrides: data.packageOverrides || {},
+            boothOverrides: publicOverrides(data.boothOverrides, PUBLIC_BOOTH_FIELDS),
+            packageOverrides: publicOverrides(data.packageOverrides, PUBLIC_PACKAGE_FIELDS),
             settings: data.settings || {},
             currentPartners: data.currentPartners || [],
           },
@@ -401,8 +425,37 @@ export async function POST(req: Request) {
 
     switch (action) {
       case "add_registration": {
-        if (!isAdmin && (!payload?.name || !payload?.email)) {
-          return NextResponse.json({ success: false, message: "Name and email are required" }, { status: 400 });
+        // eslint-disable-next-line prefer-const
+        let payload = body.payload;
+        if (!isAdmin) {
+          // Public sign-up: type-check and cap every field, and limit how often one visitor can register
+          const p = payload && typeof payload === "object" ? payload : {};
+          const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+          const email = str(p.email, 254).toLowerCase();
+          const cleaned = {
+            name: str(p.name, 120),
+            email,
+            phone: str(p.phone, 30),
+            organization: str(p.organization, 160),
+            jobTitle: str(p.jobTitle, 120),
+            stallNumber: str(p.stallNumber, 20),
+            country: str(p.country, 80),
+            passType: str(p.passType, 120),
+            interests: Array.isArray(p.interests) ? p.interests.filter((i: unknown) => typeof i === "string").slice(0, 20).map((i: string) => i.slice(0, 80)) : [],
+          };
+          if (!cleaned.name || !email) {
+            return NextResponse.json({ success: false, message: "Name and email are required" }, { status: 400 });
+          }
+          if (!REG_EMAIL_RE.test(email)) {
+            return NextResponse.json({ success: false, message: "Please provide a valid email address" }, { status: 400 });
+          }
+          if (tooManyRequests(req, "registration", 5, 60 * 60 * 1000, email)) {
+            return NextResponse.json(
+              { success: false, message: "Too many registrations from this connection or email. Please try again later." },
+              { status: 429 }
+            );
+          }
+          payload = cleaned;
         }
         const publicPrefix = String(payload?.passType || "").startsWith("Exhibitor Delegate") ? "HHE27-EX" : "HHE27";
         const newReg = {
