@@ -14,6 +14,7 @@ import {
 } from "./firebaseDb";
 import { pushStallToGoogleSheet } from "./googleSheetSync";
 import { deliverPass } from "./passDelivery";
+import { newId } from "@/lib/ids";
 
 /** A registration that must be paid before it is confirmed (Networking Dinner tickets). */
 export function isPaidTicketOrder(registration: any): boolean {
@@ -67,12 +68,9 @@ export async function findOrder(orderId: string): Promise<Order | null> {
   return null;
 }
 
-/** A client-suggested booking ID is only used if no booking has it yet (prevents overwriting someone's booking). */
-export async function resolveNewOrderId(suggested: unknown, prefix: string) {
-  const fresh = () => `${prefix}-${Math.floor(100000 + Math.random() * 900000)}`;
-  if (typeof suggested === "string" && /^[A-Z0-9-]{6,40}$/.test(suggested) && !(await findOrder(suggested))) {
-    return suggested;
-  }
+/** New booking/order ID, always made on the server (a client-suggested ID is ignored) so refs can't be guessed. */
+export async function resolveNewOrderId(_suggested: unknown, prefix: string) {
+  const fresh = () => newId(prefix);
   let id = fresh();
   while (await findOrder(id)) id = fresh();
   return id;

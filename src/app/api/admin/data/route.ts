@@ -49,6 +49,7 @@ import {
   getFirebaseStallBookings,
 } from "@/lib/firebaseDb";
 import { pushStallToGoogleSheet } from "@/lib/googleSheetSync";
+import { newId } from "@/lib/ids";
 
 // In-memory store for serverless environments (Vercel)
 let memoryAdminData: any = null;
@@ -464,7 +465,7 @@ export async function POST(req: Request) {
         const publicPrefix = String(payload?.passType || "").startsWith("Exhibitor Delegate") ? "HHE27-EX" : "HHE27";
         const newReg = {
           // Visitors can't choose their ID (that would let them overwrite someone else's registration)
-          id: isAdmin && payload.id ? payload.id : `${isAdmin ? "HHE26" : publicPrefix}-${Math.floor(100000 + Math.random() * 900000)}`,
+          id: isAdmin && payload.id ? payload.id : newId(isAdmin ? "HHE26" : publicPrefix),
           name: payload.name,
           email: payload.email,
           phone: payload.phone,

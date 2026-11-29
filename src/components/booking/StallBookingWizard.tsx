@@ -576,6 +576,7 @@ export default function StallBookingWizard() {
         });
 
         const data = await response.json();
+        if (typeof data.bookingId === "string") setBookingRef(data.bookingId);
 
         if (response.ok && data.success) trackFunnel("stall_booking", "submit");
         if (!response.ok || !data.success) {

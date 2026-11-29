@@ -18,6 +18,7 @@ import {
   runTransaction,
 } from "./firestoreServer";
 import { effectiveStallStatus, isStatusTaken } from "./stallAvailability";
+import { newId } from "@/lib/ids";
 
 // Collection Names
 export const COLLECTIONS = {
@@ -67,7 +68,7 @@ export async function getFirebaseRegistrationById(regId: string) {
 
 export async function addFirebaseRegistration(regData: any) {
   try {
-    const id = regData.id || `HHE26-${Math.floor(100000 + Math.random() * 900000)}`;
+    const id = regData.id || newId("HHE26");
     const ref = doc(db, COLLECTIONS.REGISTRATIONS, id);
     const payload = {
       ...regData,

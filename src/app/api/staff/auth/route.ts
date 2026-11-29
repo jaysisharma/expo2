@@ -17,6 +17,12 @@ export const dynamic = "force-dynamic";
 const ADMIN_STORE_PATH = path.join(process.cwd(), "data", "adminUsers.json");
 
 // Gate passcode and staff passwords come only from the environment — no defaults.
+const MIN_GATE_PASSCODE_LENGTH = 10;
+const normalizePasscode = (v: unknown) => (typeof v === "string" ? v.replace(/[\s-]/g, "").toUpperCase() : "");
+if (process.env.STAFF_PASSCODE && normalizePasscode(process.env.STAFF_PASSCODE).length < MIN_GATE_PASSCODE_LENGTH) {
+  console.error(`[staff-auth] STAFF_PASSCODE is shorter than ${MIN_GATE_PASSCODE_LENGTH} characters, so gate passcode login is disabled.`);
+}
+
 function envSecret(name: string) {
   const value = (process.env[name] || "").trim();
   return value.length >= 6 ? value : null;
@@ -65,9 +71,10 @@ export async function POST(req: NextRequest) {
 
     let matchedStaff: { name: string; role: string; gate: string; email: string } | null = null;
 
-    // 1. Check quick gate passcode (STAFF_PASSCODE env)
-    const gatePasscode = envSecret("STAFF_PASSCODE");
-    if (passcode && gatePasscode && verifyPassword(gatePasscode.toUpperCase(), passcode.trim().toUpperCase()).valid) {
+    // 1. Check quick gate passcode (STAFF_PASSCODE env). Case, spaces and dashes are ignored so
+    //    "K7QX-9M2P-DA4R" and "k7qx9m2pda4r" both work. Disabled if the passcode is weaker than 10 characters.
+    const gatePasscode = normalizePasscode(process.env.STAFF_PASSCODE);
+    if (typeof passcode === "string" && gatePasscode.length >= MIN_GATE_PASSCODE_LENGTH && verifyPassword(gatePasscode, normalizePasscode(passcode)).valid) {
       matchedStaff = {
         email: "gate.staff@hydroexpo.org.np",
         name: "Gate Marshal",
