@@ -6,7 +6,8 @@ import { exhibitorsData } from "@/data/exhibitors";
 import { speakersData } from "@/data/speakers";
 import { attributionFields } from "@/lib/attribution";
 import { getAdminSession } from "@/lib/session";
-import { tooManyRequests } from "@/lib/rateLimit";
+import { clientIp, tooManyRequests } from "@/lib/rateLimit";
+import { verifyTurnstile, TURNSTILE_ERROR } from "@/lib/turnstile";
 
 const REG_EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,24}$/i;
 import { findOrder, markOrderPaymentStatus } from "@/lib/orders";
@@ -454,6 +455,9 @@ export async function POST(req: Request) {
               { success: false, message: "Too many registrations from this connection or email. Please try again later." },
               { status: 429 }
             );
+          }
+          if (!(await verifyTurnstile(body.turnstileToken, clientIp(req)))) {
+            return NextResponse.json({ success: false, message: TURNSTILE_ERROR, turnstileFailed: true }, { status: 400 });
           }
           payload = cleaned;
         }

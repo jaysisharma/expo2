@@ -1,5 +1,6 @@
 import { NextResponse, after } from 'next/server';
-import { tooManyRequests } from '@/lib/rateLimit';
+import { clientIp, tooManyRequests } from '@/lib/rateLimit';
+import { verifyTurnstile, TURNSTILE_ERROR } from "@/lib/turnstile";
 import { initializeKhaltiPayment } from '@/lib/khalti';
 import nodemailer from 'nodemailer';
 import fs from 'fs/promises';
@@ -120,6 +121,9 @@ export async function POST(req: Request) {
         { success: false, error: 'Too many bookings from this connection or email. Please try again later or contact the secretariat.' },
         { status: 429 }
       );
+    }
+    if (!(await verifyTurnstile(body.turnstileToken, clientIp(req)))) {
+      return NextResponse.json({ success: false, error: TURNSTILE_ERROR, turnstileFailed: true }, { status: 400 });
     }
 
     // Decide the payment route once, so the saved status, the email and the redirect agree.

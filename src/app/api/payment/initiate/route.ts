@@ -24,7 +24,8 @@ import { resolveNewOrderId, saveStallBooking } from "@/lib/orders";
 import { quoteBookingOnServer } from "@/lib/stallPricingServer";
 import { PARTICIPATION_PACKAGES } from "@/data/participationPackages";
 import { getFirebaseStallBookings } from "@/lib/firebaseDb";
-import { tooManyRequests } from "@/lib/rateLimit";
+import { clientIp, tooManyRequests } from "@/lib/rateLimit";
+import { verifyTurnstile, TURNSTILE_ERROR } from "@/lib/turnstile";
 
 /** Hours an unpaid bank / SWIFT reservation stays Reserved before it is released (unless a receipt is uploaded). */
 const BANK_RESERVATION_HOURS = 72;
@@ -240,6 +241,9 @@ export async function POST(req: Request) {
         { success: false, error: "Too many booking attempts. Please wait an hour or contact the secretariat." },
         { status: 429 }
       );
+    }
+    if (!(await verifyTurnstile(body.turnstileToken, clientIp(req)))) {
+      return NextResponse.json({ success: false, error: TURNSTILE_ERROR, turnstileFailed: true }, { status: 400 });
     }
 
     // The price is recalculated from the admin-configured floor plan / stall prices —
