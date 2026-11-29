@@ -15,6 +15,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
+      lastUpdated="29 November 2026"
       intro={
         <p>
           The Himalayan Green Energy Expo (&ldquo;the Expo&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is jointly organised by
@@ -29,7 +30,7 @@ export default function PrivacyPolicyPage() {
             <>
               <p>
                 <strong>Information you give us</strong> when you register as a visitor or delegate, book a stall or sponsorship,
-                reserve a dinner pass, sign up for the EV Rally or contact us:
+                reserve a dinner pass, sign up for the EV Rally, download a brochure or contact us:
               </p>
               <ul>
                 <li>Name, email address, phone number, organisation, job title and country</li>
@@ -37,6 +38,7 @@ export default function PrivacyPolicyPage() {
                 <li>Booking details such as stall numbers, package, fascia name and power requirements</li>
                 <li>For EV Rally participants: vehicle details, registration and licence number, and emergency contact</li>
                 <li>Payment references and, where you choose QR / bank transfer, the payment screenshot you upload</li>
+                <li>When you download a brochure (proposal, booking form, floor plan or rates sheet): your name, company, email, optional phone number and which document you downloaded</li>
               </ul>
               <p>
                 <strong>Information collected automatically</strong>: the page you landed on, the website or app that referred you
@@ -53,6 +55,7 @@ export default function PrivacyPolicyPage() {
               <li>To process registrations and bookings, issue QR entry passes and check you in at the venue</li>
               <li>To send confirmations, receipts, pass emails and important event updates</li>
               <li>To respond to your inquiries and provide visa invitation or customs support where requested</li>
+              <li>To follow up with people who download our brochures about exhibiting, sponsoring or visiting the Expo</li>
               <li>To verify payments and prevent fraud or misuse of passes</li>
               <li>To understand which channels bring visitors to the Expo and improve our outreach (see our <Link href="/cookie-policy">Cookie Policy</Link>)</li>
             </ul>

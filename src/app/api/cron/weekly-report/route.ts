@@ -4,6 +4,7 @@ import {
   getFirebaseCrawlerStats,
   getFirebaseFunnelEvents,
   getFirebaseInquiries,
+  getFirebasePdfLeads,
   getFirebaseRegistrations,
   getFirebaseTrafficVisits,
 } from "@/lib/firebaseDb";
@@ -31,12 +32,13 @@ export async function GET(req: Request) {
   }
 
   const since = new Date(Date.now() - DAYS * 24 * 60 * 60 * 1000).toISOString();
-  const [visits, crawlers, funnelEvents, registrations, inquiries] = await Promise.all([
+  const [visits, crawlers, funnelEvents, registrations, inquiries, pdfLeads] = await Promise.all([
     getFirebaseTrafficVisits(since),
     getFirebaseCrawlerStats(since.slice(0, 10)),
     getFirebaseFunnelEvents(since),
     getFirebaseRegistrations(),
     getFirebaseInquiries(),
+    getFirebasePdfLeads(1000),
   ]);
 
   const summary = buildTrafficSummary({
@@ -60,7 +62,8 @@ export async function GET(req: Request) {
     }
   }
 
-  const { subject, html } = renderWeeklyReport(summary, insights, aiUsed);
+  const weekLeads = (pdfLeads || []).filter((l: any) => typeof l.ts === "string" && l.ts >= since);
+  const { subject, html } = renderWeeklyReport(summary, insights, aiUsed, weekLeads);
 
   if (isAdmin && url.searchParams.get("send") !== "1") {
     return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
+  FileDown,
   LayoutDashboard,
   Store,
   Users,
@@ -92,6 +93,7 @@ export default function AdminSidebar({
         { label: "Photo Gallery", href: "/admin/gallery", icon: ImageIcon },
         { label: "Drone & Edition Videos", href: "/admin/videos", icon: Film },
         { label: "Inquiries", href: "/admin/inquiries", icon: MessageSquareQuote },
+        { label: "PDF Downloads", href: "/admin/pdf-downloads", icon: FileDown },
         { label: "Badge Designer", href: "/admin/badge-designer", icon: Sliders },
       ],
     },

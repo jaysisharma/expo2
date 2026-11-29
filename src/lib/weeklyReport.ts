@@ -31,7 +31,9 @@ function table(header: string[], rows: (string | number)[][]) {
     .join("")}</table>`;
 }
 
-export function renderWeeklyReport(summary: TrafficSummary, insights: Insight[], aiUsed: boolean) {
+export type PdfLeadRow = { name: string; company?: string; email: string; documentTitle?: string; document?: string; ts: string };
+
+export function renderWeeklyReport(summary: TrafficSummary, insights: Insight[], aiUsed: boolean, pdfLeads: PdfLeadRow[] = []) {
   const kpi = (label: string, value: string | number) =>
     `<td style="padding:12px;border:1px solid #e2e8f0;border-radius:8px;width:25%;"><div style="font-size:11px;color:#64748b;text-transform:uppercase;">${label}</div><div style="font-size:22px;font-weight:700;color:#0f172a;">${
       typeof value === "number" ? value.toLocaleString() : value
@@ -91,6 +93,19 @@ export function renderWeeklyReport(summary: TrafficSummary, insights: Insight[],
     table(["Campaign", "Visits"], summary.campaigns.slice(0, 8).map((c) => [`${escapeHtml(c.campaign)} <span style="color:#64748b;">(${escapeHtml(sourceLabel(c.source))})</span>`, c.visits]))
   )}
 
+  ${section(
+    `Brochure downloads (${pdfLeads.length})`,
+    table(
+      ["Name / company", "Document"],
+      pdfLeads.slice(0, 15).map((l) => [
+        `${escapeHtml(l.name)}${l.company ? ` <span style="color:#64748b;">· ${escapeHtml(l.company)}</span>` : ""}<br/><span style="color:#64748b;font-size:12px;">${escapeHtml(l.email)}</span>`,
+        escapeHtml(l.documentTitle || l.document || ""),
+      ])
+    ) +
+      (pdfLeads.length > 15 ? `<p style="font-size:12px;color:#64748b;">…and ${pdfLeads.length - 15} more.</p>` : "") +
+      `<p style="font-size:12px;"><a href="${SITE_URL}/admin/pdf-downloads" style="color:${GREEN};">See all downloads and export</a></p>`
+  )}
+
   ${section("Top landing pages", table(["Page", "Visits"], summary.landingPages.slice(0, 8).map((l) => [escapeHtml(l.page), l.visits])))}
 
   ${section(
@@ -103,7 +118,7 @@ export function renderWeeklyReport(summary: TrafficSummary, insights: Insight[],
 </div></body></html>`;
 
   return {
-    subject: `Expo website weekly report: ${summary.totalVisits.toLocaleString()} visits, ${summary.trackedSignups || 0} sign-ups`,
+    subject: `Expo website weekly report: ${summary.totalVisits.toLocaleString()} visits, ${summary.trackedSignups || 0} sign-ups, ${pdfLeads.length} brochure downloads`,
     html,
   };
 }

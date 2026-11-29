@@ -227,7 +227,6 @@ export default function PdfDownloadModal() {
     const newErrors: { [key: string]: string } = {};
     if (!formData.name.trim()) newErrors.name = "Full name is required";
     if (!formData.company.trim()) newErrors.company = "Company name is required";
-    if (!formData.phone.trim()) newErrors.phone = "Phone number is required";
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
@@ -238,6 +237,22 @@ export default function PdfDownloadModal() {
   };
 
   const logLead = (source: string) => {
+    // Send the lead to the expo team. Fire-and-forget: the download has already started.
+    try {
+      fetch("/api/pdf-lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          name: formData.name,
+          company: formData.company,
+          phone: formData.phone,
+          email: formData.email,
+          pdfUrl,
+          repeat: source === "saved_profile_1click",
+        }),
+      }).catch(() => {});
+    } catch {}
     try {
       const existingLeads = JSON.parse(localStorage.getItem("expo_pdf_leads") || "[]");
       const newLead = {
@@ -568,7 +583,7 @@ export default function PdfDownloadModal() {
                       {/* Phone Number */}
                       <div className="space-y-1">
                         <label className="block text-xs font-mono font-semibold text-slate-300 uppercase">
-                          Phone Number <span className="text-[#10B981]">*</span>
+                          Phone Number <span className="normal-case text-slate-500">(optional)</span>
                         </label>
                         <div className="relative">
                           <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />

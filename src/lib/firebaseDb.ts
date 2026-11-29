@@ -35,6 +35,7 @@ export const COLLECTIONS = {
   FUNNEL_EVENTS: "funnel_events",
   SHORT_LINKS: "short_links",
   STALL_BOOKINGS: "stall_bookings",
+  PDF_LEADS: "pdf_leads",
 };
 
 // ----------------- REGISTRATIONS -----------------
@@ -797,5 +798,39 @@ export async function claimFirebaseBooths(
     if (taken.length > 0) return { ok: false, taken };
     await Promise.all(stallNumbers.map((num) => setFirebaseBoothOverride(num, payload)));
     return { ok: true, atomic: false };
+  }
+}
+
+
+// ----------------- PDF DOWNLOAD LEADS -----------------
+// One document per brochure download, from the "Download PDF" form (see /api/pdf-lead)
+export async function addFirebasePdfLead(lead: Record<string, any>): Promise<boolean> {
+  try {
+    await addDoc(collection(db, COLLECTIONS.PDF_LEADS), lead);
+    return true;
+  } catch (error) {
+    console.warn("Firestore addPdfLead error:", error);
+    return false;
+  }
+}
+
+export async function getFirebasePdfLeads(max = 5000): Promise<any[] | null> {
+  try {
+    const q = query(collection(db, COLLECTIONS.PDF_LEADS), orderBy("ts", "desc"), limit(max));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  } catch (error) {
+    console.warn("Firestore getPdfLeads error:", error);
+    return null;
+  }
+}
+
+export async function deleteFirebasePdfLead(id: string): Promise<boolean> {
+  try {
+    await deleteDoc(doc(db, COLLECTIONS.PDF_LEADS, id));
+    return true;
+  } catch (error) {
+    console.warn("Firestore deletePdfLead error:", error);
+    return false;
   }
 }
