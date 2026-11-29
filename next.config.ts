@@ -11,23 +11,16 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    // Only hosts the site really uses. "Any host" let anyone run their own images through our
+    // Vercel image quota. Uploads go to Cloudinary; news thumbnails use /api/proxy-image instead.
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-      },
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "**",
-      },
-      {
-        protocol: "http",
-        hostname: "**",
-      },
+      { protocol: "https", hostname: "res.cloudinary.com" },
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "www.ippan.org.np" },
+      { protocol: "https", hostname: "ippan.org.np" },
+      { protocol: "https", hostname: "encrypted-tbn0.gstatic.com" },
+      { protocol: "https", hostname: "img.youtube.com" },
+      { protocol: "https", hostname: "i.ytimg.com" },
     ],
   },
   // PDFs live only in public/files/. The list in src/lib/pdfs.ts drives both

@@ -141,3 +141,11 @@ body {
 .animate-float-soft {
   animation: floatSoft 4.5s ease-in-out infinite;
 }
+/* iPhones zoom the page when a focused field's text is under 16px. Keep form fields at 16px on phones. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

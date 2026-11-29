@@ -8,7 +8,7 @@ import { videosData } from "@/data/videos";
 import { GalleryItem, VideoItem } from "@/lib/types";
 import ImageLightbox from "./ImageLightbox";
 import VideoModal from "./VideoModal";
-import { Play, Maximize2, LayoutGrid, Grid3X3, ArrowUpRight, Sparkles, Images } from "lucide-react";
+import { Play, Maximize2, LayoutGrid, Grid3X3, Sparkles, Images } from "lucide-react";
 
 type GalleryTab = "ALL" | "2024" | "2022" | "2019" | "2018" | "2027" | "VIDEOS";
 type LayoutMode = "bento" | "grid";
@@ -220,20 +220,11 @@ export default function MasonryGallery({ limit }: { limit?: number }) {
                 </div>
                 <div className="space-y-1.5">
                   <h3 className="text-xl font-bold text-neutral-900 tracking-tight">
-                    {activeTab === "ALL" ? "No Photos Uploaded Yet" : `No Photos for ${activeTab}`}
+                    {activeTab === "ALL" ? "Photos Coming Soon" : `No Photos for ${activeTab} Yet`}
                   </h3>
                   <p className="text-xs sm:text-sm text-neutral-500 max-w-sm mx-auto leading-relaxed">
-                    Upload official high-resolution photographs from the admin gallery to display them here.
+                    Photographs from this edition will appear here soon.
                   </p>
-                </div>
-                <div className="pt-2">
-                  <a
-                    href="/admin/gallery"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#04281E] hover:bg-[#063a2b] text-white text-xs font-mono font-bold uppercase tracking-wider transition-colors shadow-xs"
-                  >
-                    <span>Upload Photos</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
                 </div>
               </div>
             )}

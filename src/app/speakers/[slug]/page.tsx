@@ -6,6 +6,16 @@ import { speakersData } from "@/data/speakers";
 import { conferenceSessionsData } from "@/data/conference";
 import { ArrowLeft, ArrowRight, Building, Globe, Sparkles, Clock, MapPin } from "lucide-react";
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const speaker = speakersData.find((s) => s.slug === slug);
+  if (!speaker) return { title: "Speakers | Himalayan Green Energy Expo 2027" };
+  return {
+    title: `${speaker.name} | Speakers | Himalayan Green Energy Expo 2027`,
+    description: `${speaker.title}, ${speaker.organization}. ${speaker.bio}`.slice(0, 160),
+  };
+}
+
 export async function generateStaticParams() {
   return speakersData.map((sp) => ({
     slug: sp.slug,

@@ -44,7 +44,7 @@ const pavilions = [
     title: "Solar, Storage & Clean Tech Zone",
     code: "PAVILION C · RENEWABLE HUB",
     description: "Utility-scale solar PV, grid battery energy storage systems (BESS), green hydrogen electrolyzers, and commercial EV fleets.",
-    image: "https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80",
+    image: "/images/illustrations/solar_hydro_hybrid.webp",
     tags: ["Grid-scale BESS", "Solar PV Modules", "Hydrogen Stacks"],
   },
   {
@@ -281,18 +281,16 @@ export default function EventsPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <a
-                href="/files/competition.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-4 rounded-xl bg-[#F8FAFB] hover:bg-white border border-slate-200 hover:border-[#10B981] hover:shadow-md transition-all flex flex-col justify-between group"
+              <div
+                aria-disabled="true"
+                className="p-4 rounded-xl bg-[#F8FAFB] opacity-80 border border-slate-200 hover:border-[#10B981] transition-all flex flex-col justify-between group"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-mono font-bold text-[#059669] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                       COMPETITION RULES
                     </span>
-                    <span className="text-xs text-slate-400 group-hover:text-[#087EA4]">PDF ↗</span>
+                    <span className="text-xs text-slate-400">Soon</span>
                   </div>
                   <h4 className="font-bold text-sm text-slate-900 group-hover:text-[#087EA4] transition-colors">
                     Clean Energy Competition Brochure
@@ -302,22 +300,20 @@ export default function EventsPage() {
                   </p>
                 </div>
                 <div className="pt-3 text-[11px] font-mono font-bold text-[#087EA4] flex items-center gap-1">
-                  <span>Download Guidelines</span>
+                  <span>Guidelines coming soon</span>
                 </div>
-              </a>
+              </div>
 
-              <a
-                href="/files/challenge.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-4 rounded-xl bg-[#F8FAFB] hover:bg-white border border-slate-200 hover:border-[#087EA4] hover:shadow-md transition-all flex flex-col justify-between group"
+              <div
+                aria-disabled="true"
+                className="p-4 rounded-xl bg-[#F8FAFB] opacity-80 border border-slate-200 hover:border-[#087EA4] transition-all flex flex-col justify-between group"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-mono font-bold text-[#087EA4] bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
                       TECHNICAL CHALLENGE
                     </span>
-                    <span className="text-xs text-slate-400 group-hover:text-[#087EA4]">PDF ↗</span>
+                    <span className="text-xs text-slate-400">Soon</span>
                   </div>
                   <h4 className="font-bold text-sm text-slate-900 group-hover:text-[#087EA4] transition-colors">
                     Hydro Innovation Challenge
@@ -327,9 +323,9 @@ export default function EventsPage() {
                   </p>
                 </div>
                 <div className="pt-3 text-[11px] font-mono font-bold text-[#087EA4] flex items-center gap-1">
-                  <span>Download Challenge Brief</span>
+                  <span>Challenge brief coming soon</span>
                 </div>
-              </a>
+              </div>
 
               <a
                 href={PDFS.bookingForm}
