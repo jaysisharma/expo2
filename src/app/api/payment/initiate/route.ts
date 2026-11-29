@@ -12,6 +12,7 @@ import {
   saveFirebaseFloorPlan,
   getFirebaseBoothOverrides,
   claimFirebaseBooths,
+  setFirebaseBoothOverride,
 } from "@/lib/firebaseDb";
 import { effectiveStallStatus, findOverride, HOLD_STATUS, isStatusTaken, BOOKING_PAYMENT_MINUTES } from "@/lib/stallAvailability";
 import { attributionFields } from "@/lib/attribution";
@@ -543,9 +544,8 @@ export async function POST(req: Request) {
 
       const subjectLine = isHold72h
         ? `[72-Hour Free Hold Confirmed] Ref: ${orderId} · ${resolvedPackageName || `Stall ${stallListStr}`} | Himalayan Green Energy Expo 2027`
-        : isOnlineBooking
-        ? `[Booking Received - Payment Pending] Ref: ${orderId} · ${resolvedPackageName || `Stall ${stallListStr}`} | Himalayan Green Energy Expo 2027`
-        : `${isSponsorTier ?`${resolvedPackageName} Confirmed` : "Stall Reservation Confirmed"} [Ref: ${orderId}] | Himalayan Green Energy Expo 2027`;
+        // Nothing is confirmed until the money is verified, so bank / SWIFT bookings say "payment pending" too
+        : `[Booking Received - Payment Pending] Ref: ${orderId} · ${resolvedPackageName || `Stall ${stallListStr}`} | Himalayan Green Energy Expo 2027`;
 
       const perksHtml = Array.isArray(packagePerks) && packagePerks.length > 0
         ? `
@@ -735,18 +735,25 @@ Website: https://www.higex.org
       // after(): finish sending once the response is out, without Vercel cutting it off.
       // "Book" is not confirmed at this point, so no emails yet: the exhibitor and the team
       // are emailed when the receipt is uploaded (/api/payment/receipt).
+      // Khalti: the exhibitor is on their way to pay and may cancel, so they get no email yet;
+      // the team is told a checkout started (a completed payment marks the stalls Booked).
+      const isKhaltiCheckout = !isHold72h && paymentMethod === "khalti" && !isInternationalRequest(country, specialRequirements, paymentMethod);
       if (!isOnlineBooking) after(async () => {
         await Promise.all([
-          sendBookingConfirmationEmail({
-            toEmail: email,
-            subject: subjectLine,
-            htmlContent: emailHtml,
-            textContent: textFallback,
-          }).catch((err) => console.warn("[stall-booking] Exhibitor email error:", err)),
+          ...(isKhaltiCheckout
+            ? []
+            : [
+                sendBookingConfirmationEmail({
+                  toEmail: email,
+                  subject: subjectLine,
+                  htmlContent: emailHtml,
+                  textContent: textFallback,
+                }).catch((err) => console.warn("[stall-booking] Exhibitor email error:", err)),
+              ]),
           ...BOOKING_TEAM_EMAILS.map((to) =>
             sendBookingConfirmationEmail({
               toEmail: to,
-              subject: `[New ${isHold72h ? "Hold" : "Booking"}] Stall ${stallListStr} - ${company || contactPerson} (Ref ${orderId})`,
+              subject: `[${isHold72h ? "New Hold" : isKhaltiCheckout ? "Khalti Checkout Started" : "New Booking - Payment Pending"}] Stall ${stallListStr} - ${company || contactPerson} (Ref ${orderId})`,
               htmlContent: teamHtml,
               textContent: teamText,
             }).catch((err) => console.warn("[stall-booking] Team notification error:", err))
@@ -862,6 +869,20 @@ Website: https://www.higex.org
         });
       } catch (err: any) {
         console.error("Khalti initialization error:", err);
+        // The checkout never started: give the stalls back straight away and mark the booking failed
+        await Promise.all(
+          stallNumbers.map((num: string) =>
+            setFirebaseBoothOverride(num, {
+              status: "Available",
+              exhibitorName: "",
+              bookingRef: "",
+              is72hHold: false,
+              holdExpiresAt: "",
+              reservationExpiresAt: "",
+            }).catch(() => {})
+          )
+        );
+        await saveStallBooking({ id: orderId, paymentStatus: "FAILED", bookingStatus: "Khalti checkout failed" }).catch(() => {});
         return NextResponse.json(
           {
             success: false,

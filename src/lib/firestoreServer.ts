@@ -29,6 +29,13 @@ function getAdminDb(): FirebaseFirestore.Firestore | null {
     const json = raw.trim().startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf-8");
     const app = getApps().find((a) => a.name === "server") || initializeApp({ credential: cert(JSON.parse(json)) }, "server");
     adminDb = getFirestore(app);
+    // Records often carry optional fields left undefined (e.g. packageName on a plain stall
+    // booking). Without this the Admin SDK rejects the whole write and the record is lost.
+    try {
+      adminDb.settings({ ignoreUndefinedProperties: true });
+    } catch {
+      // settings() throws if Firestore was already used; the first call wins
+    }
   } catch (error) {
     console.error("[firestoreServer] Invalid FIREBASE_SERVICE_ACCOUNT, falling back to client SDK:", error);
   }
