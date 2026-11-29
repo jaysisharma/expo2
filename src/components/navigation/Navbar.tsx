@@ -334,6 +334,7 @@ export function Navbar() {
                 <Link
                   key={item.label}
                   href={item.href}
+                  prefetch={item.href.endsWith('.pdf') ? false : undefined}
                   onMouseEnter={() => setActiveDropdown(null)}
                   className={`relative px-3.5 py-2 text-[14px] font-semibold font-inter-tight rounded-md transition-colors duration-150 ${isActive
                     ? 'text-[#00A370]'
@@ -410,6 +411,7 @@ export function Navbar() {
                           <Link
                             key={sub.title}
                             href={sub.href}
+                            prefetch={sub.href.endsWith('.pdf') ? false : undefined}
                             target={sub.external ? '_blank' : undefined}
                             rel={sub.external ? 'noopener noreferrer' : undefined}
                             onClick={() => setActiveDropdown(null)}
@@ -471,6 +473,7 @@ export function Navbar() {
                       <div className="mt-1 pt-1.5 border-t border-slate-100">
                         <Link
                           href={dropdown.actionCta.href}
+                          prefetch={dropdown.actionCta.href.endsWith('.pdf') ? false : undefined}
                           target={dropdown.actionCta.href.endsWith('.pdf') ? '_blank' : undefined}
                           rel={dropdown.actionCta.href.endsWith('.pdf') ? 'noopener noreferrer' : undefined}
                           onClick={() => setActiveDropdown(null)}
@@ -534,6 +537,7 @@ export function Navbar() {
                     <Link
                       key={item.label}
                       href={item.href}
+                      prefetch={item.href.endsWith('.pdf') ? false : undefined}
                       onClick={() => setMobileOpen(false)}
                       className={`py-2.5 px-3 rounded-xl text-sm font-semibold transition-colors flex items-center justify-between ${isActive
                         ? 'text-[#00A370] bg-emerald-50 font-bold'
@@ -583,6 +587,7 @@ export function Navbar() {
                             <Link
                               key={sub.title}
                               href={sub.href}
+                              prefetch={sub.href.endsWith('.pdf') ? false : undefined}
                               target={sub.external ? '_blank' : undefined}
                               rel={sub.external ? 'noopener noreferrer' : undefined}
                               onClick={() => setMobileOpen(false)}
@@ -622,6 +627,7 @@ export function Navbar() {
                           <div className="pt-1.5 mt-1 border-t border-slate-100">
                             <Link
                               href={dropdown.actionCta.href}
+                              prefetch={dropdown.actionCta.href.endsWith('.pdf') ? false : undefined}
                               target={dropdown.actionCta.href.endsWith('.pdf') ? '_blank' : undefined}
                               rel={dropdown.actionCta.href.endsWith('.pdf') ? 'noopener noreferrer' : undefined}
                               onClick={() => setMobileOpen(false)}

@@ -44,7 +44,7 @@ export default function AdminNewsPage() {
   const [isUrlExtracting, setIsUrlExtracting] = useState(false);
   const [urlExtractError, setUrlExtractError] = useState<string | null>(null);
   const [addModalImage, setAddModalImage] = useState(
-    "https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=1200&q=80"
+    "/images/illustrations/solar_hydro_hybrid.webp"
   );
 
   // Toast
@@ -271,7 +271,7 @@ export default function AdminNewsPage() {
       content: contentText ? contentText.split("\n\n").filter(Boolean) : [summary || title],
       image:
         imageUrl ||
-        "https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=1200&q=80",
+        "/images/illustrations/solar_hydro_hybrid.webp",
       featured: featured ?? false,
     };
 

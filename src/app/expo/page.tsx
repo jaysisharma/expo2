@@ -42,7 +42,7 @@ const pavilions = [
     title: "Solar, Storage & Clean Tech Zone",
     code: "PAVILION C · RENEWABLE HUB",
     description: "Utility-scale solar PV, grid battery energy storage systems (BESS), green hydrogen electrolyzers, and commercial EV fleets.",
-    image: "https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80",
+    image: "/images/illustrations/solar_hydro_hybrid.webp",
     tags: ["Grid-scale BESS", "Solar PV Modules", "Hydrogen Stacks"],
   },
   {

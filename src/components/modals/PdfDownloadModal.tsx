@@ -192,18 +192,6 @@ export default function PdfDownloadModal() {
     if (lower.includes("sponsor")) {
       return { downloadUrl: PDF_DOCS.sponsorsSheet.url, filename: PDF_DOCS.sponsorsSheet.filename };
     }
-    if (lower.includes("competition")) {
-      return {
-        downloadUrl: "/files/competition.pdf",
-        filename: "Himalayan-Expo-Competition.pdf",
-      };
-    }
-    if (lower.includes("challenge")) {
-      return {
-        downloadUrl: "/files/challenge.pdf",
-        filename: "Himalayan-Expo-Challenge.pdf",
-      };
-    }
     return { downloadUrl: PDF_DOCS.proposal.url, filename: PDF_DOCS.proposal.filename };
   };
 

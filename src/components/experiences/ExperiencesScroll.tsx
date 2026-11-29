@@ -49,7 +49,7 @@ export default function ExperiencesScroll() {
       tagline: "Drones, Bathymetry & Early Warning AI",
       description:
         "Showcasing emerging startups developing autonomous underwater ROVs for tunnel inspection, LiDAR terrain models, and GLOF glacier flood early warning systems.",
-      image: "https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=1000&q=80",
+      image: "/images/illustrations/solar_hydro_hybrid.webp",
       badge: "TECH INCUBATOR",
     },
   ];

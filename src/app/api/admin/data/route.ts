@@ -182,6 +182,13 @@ const PUBLIC_BOOTH_FIELDS = [
   "priceNPR", "priceUSD", "primeChargeNPR", "primeChargeUSD",
   "is72hHold", "holdExpiresAt", "reservationExpiresAt", "updatedAt",
 ];
+// Settings the public pages read. Anything else (e.g. the Google Sheets webhook URL) stays admin-only.
+const PUBLIC_SETTINGS_FIELDS = ["currencyRateUSD_NPR", "venue", "registrationsOpen", "stallBookingsOpen", "eventName", "eventDates", "updatedAt", "primeStallSurchargePercent"];
+function pick(obj: Record<string, any> | undefined, fields: string[]) {
+  const out: Record<string, any> = {};
+  for (const f of fields) if (obj && obj[f] !== undefined) out[f] = obj[f];
+  return out;
+}
 const PUBLIC_PACKAGE_FIELDS = ["packageId", "packageName", "status", "is72hHold", "holdExpiresAt", "deleted", "updatedAt"];
 
 function publicOverrides(overrides: Record<string, any> | undefined, fields: string[]) {
@@ -223,7 +230,7 @@ export async function GET(req: Request) {
             news: data.news || [],
             boothOverrides: publicOverrides(data.boothOverrides, PUBLIC_BOOTH_FIELDS),
             packageOverrides: publicOverrides(data.packageOverrides, PUBLIC_PACKAGE_FIELDS),
-            settings: data.settings || {},
+            settings: pick(data.settings, PUBLIC_SETTINGS_FIELDS),
             currentPartners: data.currentPartners || [],
           },
         },

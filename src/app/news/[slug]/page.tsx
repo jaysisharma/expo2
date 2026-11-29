@@ -54,6 +54,18 @@ async function getArticleBySlug(slug: string) {
   return null;
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const article = await getArticleBySlug(slug);
+  if (!article) return { title: "News | Himalayan Green Energy Expo 2027" };
+  const description = String(article.summary || article.content || "").replace(/<[^>]+>/g, "").slice(0, 160);
+  return {
+    title: `${article.title} | Himalayan Green Energy Expo 2027`,
+    description,
+    openGraph: { title: article.title, description, type: "article" },
+  };
+}
+
 export async function generateStaticParams() {
   const slugs: { slug: string }[] = [];
   try {

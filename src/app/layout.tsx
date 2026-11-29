@@ -41,13 +41,9 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
   },
   robots: { index: true, follow: true },
-  icons: {
-    icon: [
-      { url: '/images/logo.webp', type: 'image/png' },
-    ],
-    shortcut: '/images/logo.webp',
-    apple: '/images/logo.webp',
-  },
+  // Every page's canonical URL is itself on the main domain, so the other domains don't count as duplicates
+  alternates: { canonical: './' },
+  // Icons come from src/app/icon.png and src/app/apple-icon.png
 };
 
 export default function RootLayout({
