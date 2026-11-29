@@ -10,6 +10,7 @@ import confetti from "canvas-confetti";
 import PaymentInstructions from "./PaymentInstructions";
 import { effectiveStallStatus, findOverride, isStatusTaken, BOOKING_PAYMENT_MINUTES } from "@/lib/stallAvailability";
 import PaymentCountdown from "./PaymentCountdown";
+import TurnstileWidget, { TURNSTILE_SITE_KEY } from "@/components/TurnstileWidget";
 import {
   CheckCircle2,
   ArrowRight,
@@ -101,6 +102,8 @@ export default function StallBookingWizard() {
   const [agreedTerms, setAgreedTerms] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [formError, setFormError] = useState<string>("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [exhibitorOrigin, setExhibitorOrigin] = useState<"domestic" | "international">("domestic");
 
   // Automatically enforce SWIFT bank transfer for international exhibitors, and default to Khalti for domestic
@@ -419,12 +422,17 @@ export default function StallBookingWizard() {
         formData.industryCategory === "Other" ? customIndustry.trim() : formData.industryCategory;
       const tag = `[${exhibitorOrigin.toUpperCase()} EXHIBITOR] ${isHold ? "[72-HOUR FREE HOLD] " : "[ONLINE BOOKING] "}`;
 
+      if (TURNSTILE_SITE_KEY && !turnstileToken) {
+        setFormError("Please wait a moment for the security check to finish, then try again.");
+        return;
+      }
       setIsSubmitting(true);
       try {
         const response = await fetch("/api/payment/initiate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            turnstileToken,
             bookingId: ref,
             stallNumbers: selectedBoothNumbers,
             packageId: selectedPackageId,
@@ -500,6 +508,7 @@ export default function StallBookingWizard() {
         setFormError(err.message || "An error occurred while submitting your reservation. Please try again.");
       } finally {
         setIsSubmitting(false);
+        setTurnstileReset((n) => n + 1);
       }
       return;
     }
@@ -510,6 +519,10 @@ export default function StallBookingWizard() {
         return;
       }
 
+      if (TURNSTILE_SITE_KEY && !turnstileToken) {
+        setFormError("Please wait a moment for the security check to finish, then try again.");
+        return;
+      }
       setIsSubmitting(true);
       const ref = `HHE26-STALL-${Math.floor(100000 + Math.random() * 900000)}`;
       setBookingRef(ref);
@@ -528,6 +541,7 @@ export default function StallBookingWizard() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            turnstileToken,
             bookingId: ref,
             stallNumbers: selectedBoothNumbers,
             packageId: selectedPackageId,
@@ -610,6 +624,7 @@ export default function StallBookingWizard() {
         setFormError(err.message || "An error occurred while initiating payment. Please try again.");
       } finally {
         setIsSubmitting(false);
+        setTurnstileReset((n) => n + 1);
       }
       return;
     }
@@ -2160,6 +2175,9 @@ export default function StallBookingWizard() {
          ========================================================================= */}
       {step < 4 && (
         <div className="mt-8 pt-6 border-t border-slate-200">
+          {step >= 2 && (
+            <TurnstileWidget action="stall_booking" onToken={setTurnstileToken} resetKey={turnstileReset} />
+          )}
           {formError && (
             <div className="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />

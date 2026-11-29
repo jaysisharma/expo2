@@ -7,6 +7,7 @@ import { MAX_UPLOAD_BYTES, readJsonResponse, shrinkImageForUpload } from "@/lib/
 import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
+import TurnstileWidget, { TURNSTILE_SITE_KEY } from "@/components/TurnstileWidget";
 import {
   Calendar,
   Clock,
@@ -66,6 +67,8 @@ function BookGalaDinnerForm() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   useEffect(() => {
     const tier = searchParams.get("tier");
@@ -140,6 +143,7 @@ function BookGalaDinnerForm() {
     e.preventDefault();
     const err = validate();
     if (err) { setError(err); return; }
+    if (TURNSTILE_SITE_KEY && !turnstileToken) { setError("Please wait a moment for the security check to finish, then try again."); return; }
     setLoading(true);
 
     try {
@@ -173,6 +177,7 @@ function BookGalaDinnerForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
+          turnstileToken,
           country: resolvedCountry,
           passType: passTier,
           quantity,
@@ -197,6 +202,7 @@ function BookGalaDinnerForm() {
     } catch (err: any) {
       setError(err.message || "Something went wrong. Please try again.");
       setLoading(false);
+      setTurnstileReset((n) => n + 1);
     }
   };
 
@@ -636,6 +642,7 @@ function BookGalaDinnerForm() {
                 </div>
 
                 <div className="pt-4">
+                  <TurnstileWidget action="dinner_booking" onToken={setTurnstileToken} resetKey={turnstileReset} />
                   {passTier === "international" ? (
                     <button
                       type="submit"

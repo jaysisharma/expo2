@@ -14,6 +14,7 @@ import {
 import IDCardBadgePreview from "./IDCardBadgePreview";
 import type { BadgeConfig } from "./AdminBadgeDesigner";
 import { SPONSORSHIP_DETAILS } from "@/data/officialTariffsData";
+import TurnstileWidget, { TURNSTILE_SITE_KEY } from "@/components/TurnstileWidget";
 
 export default function DelegateRegistration() {
   const searchParams = useSearchParams();
@@ -117,6 +118,8 @@ export default function DelegateRegistration() {
 
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [emailSending, setEmailSending] = useState(false);
   const [emailError, setEmailError] = useState("");
@@ -174,6 +177,10 @@ export default function DelegateRegistration() {
       return;
     }
     setFieldErrors({});
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setFormError("Please wait a moment for the security check to finish, then try again.");
+      return;
+    }
 
     setIsSubmitting(true);
     const prefix =
@@ -191,6 +198,7 @@ export default function DelegateRegistration() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            turnstileToken,
             name: formData.name,
             email: formData.email,
             phone: formData.phone,
@@ -225,6 +233,7 @@ export default function DelegateRegistration() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "add_registration",
+          turnstileToken,
           payload: {
             name: formData.name,
             email: formData.email,
@@ -288,6 +297,7 @@ export default function DelegateRegistration() {
       setFormError(err.message || "Could not complete registration. Please try again.");
     } finally {
       setIsSubmitting(false);
+      setTurnstileReset((n) => n + 1);
     }
   };
 
@@ -620,6 +630,8 @@ export default function DelegateRegistration() {
             )}
           </div>
         </div>
+
+        <TurnstileWidget action="registration" onToken={setTurnstileToken} resetKey={turnstileReset} />
 
         {formError && (
           <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs">
