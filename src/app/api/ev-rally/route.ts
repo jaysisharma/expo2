@@ -5,6 +5,9 @@ import nodemailer from "nodemailer";
 import { addFirebaseRegistration } from "@/lib/firebaseDb";
 import { attributionFields } from "@/lib/attribution";
 import { CONTACT_DETAILS } from "@/data/contactInfo";
+import { escapeHtml } from "@/lib/resend";
+
+const ALLOWED_CONTESTS = ["Selfie Contest", "Best Car Decoration", "One-Minute Video"];
 
 export const dynamic = "force-dynamic";
 
@@ -31,25 +34,46 @@ function createTransporter() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const {
-      fullName,
-      email,
-      phone,
-      organization,
-      vehicleType,
-      vehicleMakeModel,
-      registrationNumber,
-      batteryCapacity,
-      numberOfOccupants,
-      driverLicenseNumber,
-      emergencyContactName,
-      emergencyContactPhone,
-      specialRequirements,
-    } = body;
 
-    if (!fullName || !email || !phone || !vehicleType) {
+    // Coerce every incoming value to a trimmed, length-capped string.
+    const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+    const fullName = str(body.fullName, 120);
+    const email = str(body.email, 160);
+    const phone = str(body.phone, 40);
+    const participationType = str(body.participationType, 40) || "Individual";
+    const organization = str(body.organization, 160);
+    const address = str(body.address, 240);
+    const driverLicenseNumber = str(body.driverLicenseNumber, 60);
+    const bloodGroup = str(body.bloodGroup, 5);
+    const emergencyContact = str(body.emergencyContact, 160);
+    const socialHandle = str(body.socialHandle, 120);
+    const vehicleType = str(body.vehicleType, 40);
+    const vehicleMakeModel = str(body.vehicleMakeModel, 120);
+    const vehicleColour = str(body.vehicleColour, 40);
+    const registrationNumber = str(body.registrationNumber, 60);
+    const ownerName = str(body.ownerName, 120);
+    const validBluebook = body.validBluebook === true;
+    const rangeKm = str(String(body.rangeKm ?? ""), 10);
+    const totalParticipants = str(String(body.totalParticipants ?? ""), 4) || "1";
+    const signature = str(body.signature, 120);
+    const participants = (Array.isArray(body.participants) ? body.participants : [])
+      .slice(0, 10)
+      .map((p: any) => ({ name: str(p?.name, 120), phone: str(p?.phone, 40) }))
+      .filter((p: { name: string; phone: string }) => p.name || p.phone);
+    const contests = (Array.isArray(body.contests) ? body.contests : [])
+      .filter((c: unknown) => ALLOWED_CONTESTS.includes(c as string)) as string[];
+
+    if (!fullName || !email || !phone || !vehicleType || !vehicleMakeModel || !registrationNumber) {
       return NextResponse.json(
-        { success: false, message: "Please fill in all required fields (Name, Email, Phone, Vehicle Type)." },
+        { success: false, message: "Please fill in all required fields (Name, Mobile, Email, Vehicle Brand & Model, Registration No.)." },
+        { status: 400 }
+      );
+    }
+
+    if (body.agreeToTerms !== true || !signature) {
+      return NextResponse.json(
+        { success: false, message: "Please accept the declaration and sign with your full name." },
         { status: 400 }
       );
     }
@@ -61,26 +85,35 @@ export async function POST(req: NextRequest) {
       name: fullName,
       email,
       phone,
-      organization: organization || "Individual Driver / Enthusiast",
+      organization: organization || participationType,
       jobTitle: `EV Driver (${vehicleType})`,
       passType: `EV Rally Participant · ${vehicleType}`,
       stallNumber: registrationNumber || "EV-RALLY",
       country: "Nepal",
-      interests: ["EV Rally Roadshow", vehicleType, vehicleMakeModel || ""].filter(Boolean),
+      interests: ["Green Drive Carnival", vehicleType, vehicleMakeModel, ...contests].filter(Boolean),
       checkedIn: false,
       registeredAt: new Date().toISOString(),
       ...attributionFields(req),
       metadata: {
         category: "ev_rally",
+        participationType,
+        address,
+        driverLicenseNumber,
+        bloodGroup,
+        emergencyContact,
+        socialHandle,
         vehicleType,
-        vehicleMakeModel: vehicleMakeModel || "",
-        registrationNumber: registrationNumber || "",
-        batteryCapacity: batteryCapacity || "",
-        numberOfOccupants: numberOfOccupants || 1,
-        driverLicenseNumber: driverLicenseNumber || "",
-        emergencyContactName: emergencyContactName || "",
-        emergencyContactPhone: emergencyContactPhone || "",
-        specialRequirements: specialRequirements || "",
+        vehicleMakeModel,
+        vehicleColour,
+        registrationNumber,
+        ownerName,
+        validBluebook,
+        rangeKm,
+        totalParticipants,
+        participants,
+        contests,
+        signature,
+        declarationAcceptedAt: new Date().toISOString(),
       },
     };
 
@@ -121,37 +154,42 @@ export async function POST(req: NextRequest) {
         from: `"Himalayan Green Energy Expo 2027" <${process.env.SMTP_USER || CONTACT_DETAILS.emails.expo}>`,
         to: email,
         bcc: [CONTACT_DETAILS.emails.expo, CONTACT_DETAILS.emails.eventSolution].filter(Boolean),
-        subject: `Confirmed: EV Rally Registration #${rallyId} — Himalayan Green Energy Expo 2027`,
+        subject: `Confirmed: Green Drive Carnival Registration #${rallyId}`,
         html: `
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-            <div style="background: #04281E; padding: 24px; text-align: center; color: #ffffff;">
-              <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #34D399;">⚡ EV RALLY 2027 REGISTRATION CONFIRMED</h1>
-              <p style="margin: 6px 0 0; font-size: 13px; color: #cbd5e1;">Himalayan Green Energy Expo 2027 · Bhrikutimandap, Kathmandu</p>
+            <div style="background: linear-gradient(90deg, #3f9b3a, #16885a); padding: 24px; text-align: center; color: #ffffff;">
+              <h1 style="margin: 0; font-size: 20px; font-weight: 800; font-style: italic;">GREEN DRIVE CARNIVAL · REGISTRATION CONFIRMED</h1>
+              <p style="margin: 6px 0 0; font-size: 13px; color: #e7f6ee;">World Heritage to Hydro Heritage · Sub event of Himalayan Green Energy Expo 2027</p>
             </div>
             <div style="padding: 24px; color: #1e293b; font-size: 14px; line-height: 1.6;">
-              <p>Dear <strong>${fullName}</strong>,</p>
-              <p>Thank you for registering for the <strong>Official Clean Energy EV Rally</strong>! Your registration is recorded under ID: <strong style="color: #007A5E; font-size: 16px;">#${rallyId}</strong>.</p>
-              
+              <p>Dear <strong>${escapeHtml(fullName)}</strong>,</p>
+              <p>Thank you for registering for the <strong>Green Drive Carnival</strong>! Your registration ID is <strong style="color: #1d3f7a; font-size: 16px;">#${rallyId}</strong>.</p>
+
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 20px 0;">
-                <h3 style="margin: 0 0 10px; font-size: 14px; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">Rally &amp; Vehicle Docket:</h3>
+                <h3 style="margin: 0 0 10px; font-size: 14px; color: #1d3f7a; text-transform: uppercase; letter-spacing: 0.5px;">Your Entry</h3>
                 <table style="width: 100%; font-size: 13px; border-collapse: collapse;">
-                  <tr><td style="padding: 4px 0; color: #64748b;">Participant Name:</td><td style="font-weight: 600; color: #0f172a;">${fullName}</td></tr>
-                  <tr><td style="padding: 4px 0; color: #64748b;">Vehicle Category:</td><td style="font-weight: 600; color: #0f172a;">${vehicleType}</td></tr>
-                  ${vehicleMakeModel ? `<tr><td style="padding: 4px 0; color: #64748b;">Make & Model:</td><td style="font-weight: 600; color: #0f172a;">${vehicleMakeModel}</td></tr>` : ''}
-                  ${registrationNumber ? `<tr><td style="padding: 4px 0; color: #64748b;">Vehicle Plate:</td><td style="font-weight: 600; color: #0f172a;">${registrationNumber}</td></tr>` : ''}
-                  <tr><td style="padding: 4px 0; color: #64748b;">Reporting Location:</td><td style="font-weight: 600; color: #0f172a;">Bhrikutimandap Exhibition Grounds, Kathmandu</td></tr>
-                  <tr><td style="padding: 4px 0; color: #64748b;">Rally Date:</td><td style="font-weight: 600; color: #0f172a;">Friday, 9th January 2027 (Assembly 7:30 AM · Flag-Off 8:30 AM)</td></tr>
+                  <tr><td style="padding: 4px 0; color: #64748b;">Driver / Rider:</td><td style="font-weight: 600; color: #0f172a;">${escapeHtml(fullName)}</td></tr>
+                  <tr><td style="padding: 4px 0; color: #64748b;">Vehicle:</td><td style="font-weight: 600; color: #0f172a;">${escapeHtml(vehicleType)} · ${escapeHtml(vehicleMakeModel)}</td></tr>
+                  <tr><td style="padding: 4px 0; color: #64748b;">Registration No.:</td><td style="font-weight: 600; color: #0f172a;">${escapeHtml(registrationNumber)}</td></tr>
+                  ${contests.length ? `<tr><td style="padding: 4px 0; color: #64748b;">Contests:</td><td style="font-weight: 600; color: #0f172a;">${escapeHtml(contests.join(", "))}</td></tr>` : ""}
+                  <tr><td style="padding: 4px 0; color: #64748b;">Date:</td><td style="font-weight: 600; color: #0f172a;">Saturday, 9 January 2027 (Poush 25, 2083)</td></tr>
+                  <tr><td style="padding: 4px 0; color: #64748b;">Reporting:</td><td style="font-weight: 600; color: #0f172a;">Bhrikutimandap, Kathmandu · 8:00 AM</td></tr>
+                  <tr><td style="padding: 4px 0; color: #64748b;">Flag-Off:</td><td style="font-weight: 600; color: #0f172a;">9:00 AM</td></tr>
+                  <tr><td style="padding: 4px 0; color: #64748b;">Route:</td><td style="font-weight: 600; color: #0f172a;">Bhrikutimandap → Pharping Hydropower Station</td></tr>
+                  <tr><td style="padding: 4px 0; color: #64748b;">Carnival:</td><td style="font-weight: 600; color: #0f172a;">12:15 – 4:00 PM, Pharping</td></tr>
                 </table>
               </div>
 
-              <p><strong>Next Steps:</strong></p>
+              <p><strong>Please remember:</strong></p>
               <ul style="padding-left: 20px; color: #475569;">
-                <li>The secretariat will share the detailed rally flag-off schedule, charging point map, and route corridor 1 week prior to the event.</li>
-                <li>Please bring your valid driving license and vehicle registration document at the assembly gate.</li>
+                <li>Carry a valid driving licence, bluebook and insurance papers.</li>
+                <li>Report at Bhrikutimandap by 8:00 AM with the official sticker and ID.</li>
+                <li>Helmets for two-wheelers and seat belts for four-wheelers are mandatory.</li>
+                <li>Contest entries must use the official hashtags: #GREENDRIVECARNIVAL #HIMALAYANGREENENERGYEXPO #EV. Winners are announced on the opening day of the Himalayan Green Energy Expo 2027.</li>
               </ul>
 
               <p style="margin-top: 24px; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 14px;">
-                Organizing Secretariat: IPPAN &amp; Event Solution Nepal<br/>
+                Jointly organised by IPPAN &amp; Event Solution<br/>
                 Hotline: +977-9703606348 | Email: info@himalayanenergyexpo.com
               </p>
             </div>

@@ -8,3 +8,4 @@ export { HimalayanEcosystemGraphic } from './HimalayanEcosystemGraphic';
 export { LatestNewsSection } from './LatestNewsSection';
 export { RegionalEventsSection } from './RegionalEventsSection';
 export { WhoWillYouMeetSection } from './WhoWillYouMeetSection';
+export { GreenDriveCarnivalSection } from './GreenDriveCarnivalSection';

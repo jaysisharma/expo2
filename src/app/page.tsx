@@ -1,6 +1,6 @@
 import { Hero } from '@/components/hero';
 import { MountainRidgeDivider } from '@/components/ui';
-import { AboutExpoPlatform, WhyParticipateSection, WhoWillYouMeetSection, EventAttractionsSection, GalaDinnerSection, LatestNewsSection, RegionalEventsSection } from '@/components/home';
+import { AboutExpoPlatform, WhyParticipateSection, WhoWillYouMeetSection, EventAttractionsSection, GreenDriveCarnivalSection, GalaDinnerSection, LatestNewsSection, RegionalEventsSection } from '@/components/home';
 import { ExpoJourney, OrganizersSection, InaugurationMomentsSection } from '@/components/story';
 import { ConferenceThemesSection } from '@/components/conference';
 import { SpeakersSection } from '@/components/speakers';
@@ -43,6 +43,9 @@ export default function Home() {
 
         {/* 07: Key Event Attractions (11 Official Highlights across 4 Pillars) */}
         <EventAttractionsSection />
+
+        {/* 07a: Green Drive Carnival (EV Rally sub-event, 9 Jan 2027) */}
+        <GreenDriveCarnivalSection />
 
         {/* 08: Distinguished Keynote Speakers & Organising Leadership */}
         <SpeakersSection />
