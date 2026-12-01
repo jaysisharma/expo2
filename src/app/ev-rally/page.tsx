@@ -5,62 +5,193 @@ import { trackFunnel } from "@/lib/funnel";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Zap,
-  Calendar,
-  MapPin,
-  CheckCircle2,
-  Car,
-  Bike,
-  Truck,
-  ShieldCheck,
   ArrowRight,
   Loader2,
   AlertCircle,
-  Clock,
-  Sparkles,
+  CheckCircle2,
+  Camera,
+  CarFront,
+  Video,
+  Gift,
+  Check,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 
-const VEHICLE_CATEGORIES = [
-  { id: "4-Wheeler (Car/SUV)", label: "Electric Car / SUV", icon: Car, desc: "Private & commercial 4W electric passenger vehicles" },
-  { id: "2-Wheeler (Scooter/Motorcycle)", label: "Electric Scooter / Bike", icon: Bike, desc: "High & city-speed 2-wheeler electric commuters" },
-  { id: "Commercial / Microbus / Bus", label: "Commercial / Fleet / Van", icon: Truck, desc: "Electric microbuses, delivery vans & fleet vehicles" },
-  { id: "Custom / Prototype / Concept", label: "Prototype / Student EV", icon: Zap, desc: "Engineering colleges & innovation startup builds" },
+/* ── Brand colours taken from the printed registration form ── */
+const NAVY = "#1d3f7a";
+const GREEN_BAR = "bg-gradient-to-r from-[#3f9b3a] via-[#2f9446] to-[#16885a]";
+const NAVY_BAR = "bg-[#1d3f7a]";
+
+const PARTICIPATION_TYPES = ["Individual", "Organization / Company", "EV Club / Group", "Media"] as const;
+const VEHICLE_TYPES = ["EV Four-Wheeler", "EV Two-Wheeler"] as const;
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+const CONTESTS = [
+  { id: "Selfie Contest", icon: Camera, className: "bg-[#dc2638] hover:bg-[#c71f30]" },
+  { id: "Best Car Decoration", icon: CarFront, className: "bg-[#9b5de5] hover:bg-[#8a4bd6]" },
+  { id: "One-Minute Video", icon: Video, className: "bg-[#1f4fa8] hover:bg-[#1a4392]" },
+] as const;
+
+const HASHTAGS = ["#GREENNERGY  #EV", "#HIMALAYANGREENENERGYEXPO", "#GREENDRIVECARNIVAL"];
+
+const TERMS = [
+  "Only registered and insured electric vehicles can participate.",
+  "Carry a valid driving licence, bluebook and insurance papers.",
+  "Report at Bhrikutimandap by 8:00 AM with the official sticker and ID.",
+  "Helmets for two-wheelers and seat belts for four-wheelers are mandatory.",
+  "Follow traffic rules and marshals' instructions. No racing, overtaking the lead vehicle or stunts.",
+  "Zero tolerance for alcohol or drugs.",
+  "Participants take part at their own risk.",
+  "The organizers' decision is final.",
 ];
 
-export default function EVRallyPage() {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    organization: "",
-    vehicleType: "4-Wheeler (Car/SUV)",
-    vehicleMakeModel: "",
-    registrationNumber: "",
-    batteryCapacity: "",
-    numberOfOccupants: "1",
-    driverLicenseNumber: "",
-    emergencyContactName: "",
-    emergencyContactPhone: "",
-    specialRequirements: "",
-    agreeToTerms: true,
-  });
+const SCHEDULE = [
+  { label: "Date", lines: ["Sat, 9 Jan 2027", "(Poush 25 2083)"] },
+  { label: "Route", lines: ["Bhrikutimandap - Pharping", "Hydropower Station"] },
+  { label: "Reporting", lines: ["8:00 AM"] },
+  { label: "Flag - Off", lines: ["9:00 AM"] },
+  { label: "Carnival", lines: ["12:15 - 4:00", "Pharping"] },
+];
 
+const EMPTY_FORM = {
+  participationType: "Individual" as string,
+  organization: "",
+  fullName: "",
+  phone: "",
+  email: "",
+  address: "",
+  driverLicenseNumber: "",
+  bloodGroup: "",
+  emergencyContact: "",
+  socialHandle: "",
+  vehicleType: "EV Four-Wheeler" as string,
+  vehicleMakeModel: "",
+  vehicleColour: "",
+  registrationNumber: "",
+  ownerName: "",
+  validBluebook: false,
+  rangeKm: "",
+  totalParticipants: "1",
+  participants: [
+    { name: "", phone: "" },
+    { name: "", phone: "" },
+    { name: "", phone: "" },
+  ],
+  contests: [] as string[],
+  agreeToTerms: false,
+  signature: "",
+};
+
+/* ── Small presentational helpers ── */
+
+function SectionCard({
+  letter,
+  title,
+  tone,
+  children,
+}: {
+  letter: string;
+  title: string;
+  tone: "green" | "navy";
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-[22px] bg-white/85 backdrop-blur-sm shadow-[0_10px_30px_-12px_rgba(29,63,122,0.35)] ring-1 ring-white overflow-hidden">
+      <div className={`${tone === "green" ? GREEN_BAR : NAVY_BAR} flex items-center gap-3 px-4 sm:px-6 py-3`}>
+        <span
+          className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-sm font-extrabold shrink-0"
+          style={{ color: tone === "green" ? "#16885a" : NAVY }}
+        >
+          {letter}
+        </span>
+        <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">{title}</h2>
+      </div>
+      <div className="px-4 sm:px-6 py-5 space-y-4">{children}</div>
+    </section>
+  );
+}
+
+/** A label + underline input, mirroring the "Label ________" lines of the printed form. */
+function LineField({
+  label,
+  required,
+  className = "",
+  ...input
+}: React.InputHTMLAttributes<HTMLInputElement> & { label: string; required?: boolean; className?: string }) {
+  return (
+    <label className={`flex flex-col sm:flex-row sm:items-end gap-1 sm:gap-3 ${className}`}>
+      <span className="text-sm font-bold whitespace-nowrap" style={{ color: NAVY }}>
+        {label}
+        {required && <span className="text-rose-500"> *</span>}
+      </span>
+      <input
+        {...input}
+        required={required}
+        className="flex-1 min-w-0 bg-transparent border-0 border-b-[1.5px] border-[#1d3f7a]/70 px-1 py-1 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#16885a] focus:bg-emerald-50/40 transition-colors"
+      />
+    </label>
+  );
+}
+
+/** Square checkbox-style option used for single-choice questions (participation / vehicle type). */
+function BoxOption({ label, checked, onClick }: { label: string; checked: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={checked}
+      onClick={onClick}
+      className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer group"
+    >
+      <span
+        className={`w-[18px] h-[18px] rounded-[5px] border-[1.5px] flex items-center justify-center transition-colors ${
+          checked ? "bg-[#1d3f7a] border-[#1d3f7a]" : "border-[#1d3f7a]/70 bg-white group-hover:border-[#16885a]"
+        }`}
+      >
+        {checked && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
+      </span>
+      <span className={checked ? "font-semibold text-slate-900" : ""}>{label}</span>
+    </button>
+  );
+}
+
+export default function EVRallyPage() {
+  const [formData, setFormData] = useState(EMPTY_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [registeredId, setRegisteredId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const set = <K extends keyof typeof EMPTY_FORM>(key: K, value: (typeof EMPTY_FORM)[K]) =>
+    setFormData((prev) => ({ ...prev, [key]: value }));
+
+  const setParticipant = (index: number, field: "name" | "phone", value: string) =>
+    setFormData((prev) => ({
+      ...prev,
+      participants: prev.participants.map((p, i) => (i === index ? { ...p, [field]: value } : p)),
+    }));
+
+  const toggleContest = (id: string) =>
+    setFormData((prev) => ({
+      ...prev,
+      contests: prev.contests.includes(id) ? prev.contests.filter((c) => c !== id) : [...prev.contests, id],
+    }));
+
+  const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
     if (!formData.fullName || !formData.email || !formData.phone) {
-      setErrorMsg("Please complete all required driver contact details.");
+      setErrorMsg("Please complete the driver / rider name, mobile and email in Section A.");
       return;
     }
-
-    if (!formData.agreeToTerms) {
-      setErrorMsg("Please accept the event safety and participation terms.");
+    if (!formData.vehicleMakeModel || !formData.registrationNumber) {
+      setErrorMsg("Please add your vehicle's brand & model and registration number in Section B.");
+      return;
+    }
+    if (!formData.agreeToTerms || !formData.signature.trim()) {
+      setErrorMsg("Please tick the declaration and type your full name as your signature in Section C.");
       return;
     }
 
@@ -69,21 +200,25 @@ export default function EVRallyPage() {
       const res = await fetch("/api/ev-rally", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          participants: formData.participants.filter((p) => p.name.trim() || p.phone.trim()),
+        }),
       });
 
       const json = await res.json();
       if (json.success && json.rallyId) {
         trackFunnel("ev_rally", "submit");
         setRegisteredId(json.rallyId);
+        window.scrollTo({ top: 0, behavior: "smooth" });
         try {
           confetti({
             particleCount: 75,
             spread: 60,
             origin: { y: 0.6 },
-            colors: ["#10B981", "#3B82F6", "#047857", "#34D399"],
+            colors: ["#16885a", "#3f9b3a", "#1d3f7a", "#e6007e"],
           });
-        } catch { }
+        } catch {}
       } else {
         setErrorMsg(json.message || "Failed to submit registration. Please try again.");
       }
@@ -95,330 +230,336 @@ export default function EVRallyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] font-sans text-slate-900 flex flex-col">
-      {/* ── Top Hero Banner ── */}
-      <section className="relative bg-[#04281E] text-white pt-28 pb-14 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-emerald-500/20">
-        <div className="absolute inset-0 pointer-events-none opacity-20">
-          <Image
-            src="/images/attractions/ev-rally.webp"
-            alt="EV Rally Background"
-            fill
-            className="object-cover object-center mix-blend-luminosity"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#04281E] via-[#04281E]/80 to-[#04281E]" />
-        </div>
+    <div className="relative min-h-screen text-slate-900 overflow-hidden bg-[linear-gradient(to_bottom,#dee3e7_0,#dee3e7_700px,#d3d9de_100%)]">
+      {/* Soft misty-mountain backdrop, like the printed form. The top stays the exact colour
+          of the cropped logo artwork (#dee3e7) so the logo blends in seamlessly. */}
+      <div aria-hidden className="absolute inset-x-0 top-[520px] h-[420px] pointer-events-none opacity-60 bg-[radial-gradient(60%_45%_at_15%_70%,#c9d0d6_0,transparent_70%),radial-gradient(55%_40%_at_85%_65%,#c9d0d6_0,transparent_70%)]" />
 
-        <div className="relative max-w-4xl mx-auto text-center space-y-4">
+      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16">
+        {/* ── Header: organisers + logo + theme line + ribbon ── */}
+        <header className="relative">
+          <div className="flex justify-center sm:justify-end">
+            <Image
+              src="/images/ev-rally/gdc-organisers-v2.webp"
+              alt="Jointly organised by IPPAN and Event Solution"
+              width={275}
+              height={98}
+              className="w-[200px] sm:w-[230px] h-auto"
+            />
+          </div>
 
+          <div className="flex justify-center -mt-1 sm:-mt-10">
+            <Image
+              src="/images/ev-rally/gdc-logo.webp"
+              alt="Green Drive Carnival — World Heritage to Hydro Heritage. Sub event of Himalayan Green Energy Expo. Poush 25th, 2083 | Jan 9th, 2027 | Saturday"
+              width={470}
+              height={355}
+              priority
+              className="w-full max-w-[430px] h-auto [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
+            />
+          </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
-            EV Rally
-          </h1>
+          <div className="mt-3 mx-auto max-w-xl border-y border-[#1d3f7a]/50 py-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] sm:text-sm tracking-wide uppercase" style={{ color: NAVY }}>
+            <span>Cultural Heritage</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#1d3f7a]" />
+            <span>Energy Heritage</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#1d3f7a]" />
+            <span>Electric Mobility</span>
+          </div>
 
+          {/* Racing ribbon */}
+          <div className="mt-6 flex items-center justify-center gap-2 sm:gap-3">
+            <span aria-hidden className="hidden sm:block h-6 w-32 bg-[repeating-linear-gradient(115deg,#1f2937_0_5px,transparent_5px_10px)] [mask-image:linear-gradient(to_right,transparent,black)]" />
+            <h1 className="relative px-8 sm:px-12 py-2 text-xl sm:text-3xl font-extrabold italic text-white tracking-wide [clip-path:polygon(4%_0,100%_0,96%_100%,0_100%)] bg-gradient-to-r from-[#3f9b3a] via-[#2f9446] to-[#16885a] shadow-lg">
+              {registeredId ? "REGISTRATION CONFIRMED" : "REGISTRATION FORM"}
+            </h1>
+            <span aria-hidden className="hidden sm:block h-6 w-32 bg-[repeating-linear-gradient(115deg,#1f2937_0_5px,transparent_5px_10px)] [mask-image:linear-gradient(to_left,transparent,black)]" />
+          </div>
+        </header>
 
-
-        </div>
-      </section >
-
-      {/* ── Main Form Area ── */}
-      < div className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 flex-grow flex items-start justify-center" >
-        <div className="w-full max-w-3xl">
+        <div className="mt-8">
           {registeredId ? (
             /* ── Success Screen ── */
-            <div className="bg-white rounded-3xl border border-emerald-200 shadow-xl p-8 sm:p-12 text-center space-y-6 animate-in fade-in zoom-in-95 duration-500">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
-                <CheckCircle2 className="w-10 h-10" />
-              </div>
-
-              <div className="space-y-2">
-                <span className="text-xs font-mono font-bold tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 uppercase">
-                  Registration Confirmed
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
-                  You’re All Set for the EV Rally!
-                </h2>
-                <p className="text-sm text-slate-600 max-w-lg mx-auto">
-                  Your entry docket has been registered under ID:{" "}
-                  <strong className="text-slate-900 font-mono text-base">{registeredId}</strong>.
-                  A confirmation has been sent to <strong>{formData.email}</strong>.
+            <SectionCard letter="✓" title="You're on the grid!" tone="green">
+              <div className="text-center space-y-5 py-2">
+                <CheckCircle2 className="w-12 h-12 text-[#16885a] mx-auto" />
+                <p className="text-sm text-slate-700 max-w-lg mx-auto">
+                  Your Green Drive Carnival registration ID is{" "}
+                  <strong className="font-mono text-base" style={{ color: NAVY }}>{registeredId}</strong>. A
+                  confirmation has been sent to <strong>{formData.email}</strong>.
                 </p>
-              </div>
 
-              {/* Summary Docket Box */}
-              <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 text-left text-xs sm:text-sm space-y-2 max-w-md mx-auto">
-                <div className="flex justify-between py-1 border-b border-slate-200/60">
-                  <span className="text-slate-500">Driver Name</span>
-                  <span className="font-semibold text-slate-800">{formData.fullName}</span>
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-left text-sm space-y-2 max-w-md mx-auto">
+                  {[
+                    ["Driver / Rider", formData.fullName],
+                    ["Vehicle", `${formData.vehicleType} · ${formData.vehicleMakeModel}`],
+                    ["Registration No.", formData.registrationNumber],
+                    ["Reporting", "Bhrikutimandap · 8:00 AM"],
+                    ["Flag-Off", "9:00 AM · Saturday, 9 Jan 2027"],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-4 py-1 border-b border-slate-200/70 last:border-0">
+                      <span className="text-slate-500">{k}</span>
+                      <span className="font-semibold text-slate-800 text-right">{v}</span>
+                    </div>
+                  ))}
                 </div>
-                <div className="flex justify-between py-1 border-b border-slate-200/60">
-                  <span className="text-slate-500">Vehicle Category</span>
-                  <span className="font-semibold text-slate-800">{formData.vehicleType}</span>
-                </div>
-                {formData.vehicleMakeModel && (
-                  <div className="flex justify-between py-1 border-b border-slate-200/60">
-                    <span className="text-slate-500">Make & Model</span>
-                    <span className="font-semibold text-slate-800">{formData.vehicleMakeModel}</span>
-                  </div>
-                )}
-                <div className="flex justify-between py-1 border-b border-slate-200/60">
-                  <span className="text-slate-500">Flag-Off Venue</span>
-                  <span className="font-semibold text-slate-800">Bhrikutimandap, Kathmandu</span>
-                </div>
-                <div className="flex justify-between py-1">
-                  <span className="text-slate-500">Assembly Time</span>
-                  <span className="font-semibold text-emerald-700">7:30 AM · Friday, 9th Jan 2027</span>
-                </div>
-              </div>
 
-              <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRegisteredId(null);
-                    setFormData({
-                      fullName: "",
-                      email: "",
-                      phone: "",
-                      organization: "",
-                      vehicleType: "4-Wheeler (Car/SUV)",
-                      vehicleMakeModel: "",
-                      registrationNumber: "",
-                      batteryCapacity: "",
-                      numberOfOccupants: "1",
-                      driverLicenseNumber: "",
-                      emergencyContactName: "",
-                      emergencyContactPhone: "",
-                      specialRequirements: "",
-                      agreeToTerms: true,
-                    });
-                  }}
-                  className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-all cursor-pointer"
-                >
-                  Register Another Vehicle
-                </button>
-                <Link
-                  href="/"
-                  className="px-6 py-2.5 rounded-xl bg-[#007A5E] hover:bg-[#006049] text-white font-bold text-xs shadow-md transition-all inline-flex items-center gap-2"
-                >
-                  <span>Return to Home</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRegisteredId(null);
+                      setFormData(EMPTY_FORM);
+                    }}
+                    className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-all cursor-pointer"
+                  >
+                    Register Another Vehicle
+                  </button>
+                  <Link
+                    href="/"
+                    className="px-6 py-2.5 rounded-xl bg-[#16885a] hover:bg-[#127349] text-white font-bold text-xs shadow-md transition-all inline-flex items-center gap-2"
+                  >
+                    <span>Return to Home</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
               </div>
-            </div>
+            </SectionCard>
           ) : (
-            /* ── Registration Form ── */
             <form
               onSubmit={handleSubmit}
               onFocusCapture={() => trackFunnel("ev_rally", "start")}
-              className="bg-white rounded-3xl border border-slate-200/90 shadow-lg p-6 sm:p-10 space-y-8"
+              className="space-y-6"
             >
-              {/* Form Intro */}
-              <div className="border-b border-slate-100 pb-5">
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                  Participant &amp; Vehicle Registration
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                  Participation is complimentary. Open to EV owners, commercial fleet operators, clubs, and academic prototypes.
-                </p>
+              {/* A. Participant Details */}
+              <SectionCard letter="A" title="Participant Details" tone="green">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4" role="radiogroup" aria-label="Participation type">
+                  <span className="text-sm font-bold whitespace-nowrap" style={{ color: NAVY }}>Participation Type</span>
+                  <div className="flex flex-wrap gap-x-5 gap-y-2">
+                    {PARTICIPATION_TYPES.map((t) => (
+                      <BoxOption key={t} label={t} checked={formData.participationType === t} onClick={() => set("participationType", t)} />
+                    ))}
+                  </div>
+                </div>
+                <LineField label="Name of organization (if any)" value={formData.organization} onChange={(e) => set("organization", e.target.value)} />
+                <LineField label="Driver / Rider Full Name" required value={formData.fullName} onChange={(e) => set("fullName", e.target.value)} autoComplete="name" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <LineField label="Mobile / WhatsApp" required type="tel" value={formData.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" />
+                  <LineField label="Email" required type="email" value={formData.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" />
+                </div>
+                <LineField label="Address" value={formData.address} onChange={(e) => set("address", e.target.value)} autoComplete="street-address" />
+                <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4">
+                  <LineField label="Driving Licence No.:" value={formData.driverLicenseNumber} onChange={(e) => set("driverLicenseNumber", e.target.value)} />
+                  <label className="flex items-end gap-3">
+                    <span className="text-sm font-bold whitespace-nowrap" style={{ color: NAVY }}>Blood Group</span>
+                    <select
+                      value={formData.bloodGroup}
+                      onChange={(e) => set("bloodGroup", e.target.value)}
+                      className="w-24 bg-transparent border-0 border-b-[1.5px] border-[#1d3f7a]/70 px-1 py-1 text-sm focus:outline-none focus:border-[#16885a]"
+                    >
+                      <option value="">—</option>
+                      {BLOOD_GROUPS.map((g) => (
+                        <option key={g} value={g}>{g}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <LineField label="Emergency Contact (Name & No.)" value={formData.emergencyContact} onChange={(e) => set("emergencyContact", e.target.value)} />
+                <LineField label="Facebook / TikTok / Instagram Handle" value={formData.socialHandle} onChange={(e) => set("socialHandle", e.target.value)} placeholder="@yourhandle" />
+              </SectionCard>
+
+              {/* B. Vehicle Details */}
+              <SectionCard letter="B" title="Vehicle Details" tone="navy">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4" role="radiogroup" aria-label="Vehicle type">
+                  <span className="text-sm font-bold whitespace-nowrap" style={{ color: NAVY }}>Vehicle Type</span>
+                  <div className="flex flex-wrap gap-x-5 gap-y-2">
+                    {VEHICLE_TYPES.map((t) => (
+                      <BoxOption key={t} label={t} checked={formData.vehicleType === t} onClick={() => set("vehicleType", t)} />
+                    ))}
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-[2fr_1fr] gap-4">
+                  <LineField label="Brand & model" required value={formData.vehicleMakeModel} onChange={(e) => set("vehicleMakeModel", e.target.value)} placeholder="e.g. BYD Atto 3" />
+                  <LineField label="Colour" value={formData.vehicleColour} onChange={(e) => set("vehicleColour", e.target.value)} />
+                </div>
+                <LineField label="Vehicle Registration No." required value={formData.registrationNumber} onChange={(e) => set("registrationNumber", e.target.value)} />
+                <LineField label="Owner's Name (if different from driver)" value={formData.ownerName} onChange={(e) => set("ownerName", e.target.value)} />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:items-end">
+                  <div className="flex items-center gap-4">
+                    <span className="text-sm font-bold" style={{ color: NAVY }}>Valid Bluebook</span>
+                    <BoxOption label="Yes" checked={formData.validBluebook} onClick={() => set("validBluebook", !formData.validBluebook)} />
+                  </div>
+                  <LineField label="Range on full charge (KM)" type="number" min={0} inputMode="numeric" value={formData.rangeKm} onChange={(e) => set("rangeKm", e.target.value)} />
+                </div>
+              </SectionCard>
+
+              {/* C. Declaration */}
+              <SectionCard letter="C" title="Declaration" tone="green">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.agreeToTerms}
+                    onChange={(e) => set("agreeToTerms", e.target.checked)}
+                    className="mt-1 w-[18px] h-[18px] rounded-[5px] accent-[#1d3f7a] shrink-0"
+                  />
+                  <span className="text-sm text-slate-700 leading-relaxed sm:text-justify">
+                    I confirm that the information above is true. I hold a valid driving licence and my vehicle has a valid
+                    bluebook and insurance. I have read and agree to follow the Rules of the Carnival. I take part at my own
+                    risk and will not hold the organizers responsible for any accident, injury, loss or damage. I agree that
+                    the photos and videos taken during the event may be used by organizers for promotion.
+                  </span>
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-[2fr_1fr] gap-4 pt-2">
+                  <LineField label="Signature" required value={formData.signature} onChange={(e) => set("signature", e.target.value)} placeholder="Type your full name" className="[&_input]:italic [&_input]:font-medium" />
+                  <LineField label="Date" value={today} readOnly tabIndex={-1} />
+                </div>
+              </SectionCard>
+
+              {/* D. Participants */}
+              <SectionCard letter="D" title="Participants" tone="navy">
+                <LineField label="Total number of participants" type="number" min={1} max={10} inputMode="numeric" value={formData.totalParticipants} onChange={(e) => set("totalParticipants", e.target.value)} className="sm:max-w-md" />
+                <div className="rounded-lg overflow-hidden">
+                  <div className="grid grid-cols-[2.5rem_1fr_1fr] gap-3 bg-[#dfe3e2] px-3 py-2 text-sm" style={{ color: NAVY }}>
+                    <span>No.</span>
+                    <span>Name</span>
+                    <span>Mobile No.</span>
+                  </div>
+                  {formData.participants.map((p, i) => (
+                    <div key={i} className="grid grid-cols-[2.5rem_1fr_1fr] gap-3 px-3 pt-4 items-end text-sm" style={{ color: NAVY }}>
+                      <span>{i + 1}</span>
+                      <input
+                        aria-label={`Participant ${i + 1} name`}
+                        value={p.name}
+                        onChange={(e) => setParticipant(i, "name", e.target.value)}
+                        className="min-w-0 bg-transparent border-0 border-b-[1.5px] border-[#1d3f7a]/70 px-1 py-1 text-sm text-slate-900 focus:outline-none focus:border-[#16885a]"
+                      />
+                      <input
+                        aria-label={`Participant ${i + 1} mobile`}
+                        type="tel"
+                        value={p.phone}
+                        onChange={(e) => setParticipant(i, "phone", e.target.value)}
+                        className="min-w-0 bg-transparent border-0 border-b-[1.5px] border-[#1d3f7a]/70 px-1 py-1 text-sm text-slate-900 focus:outline-none focus:border-[#16885a]"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </SectionCard>
+
+              {/* E. Contest Participants */}
+              <SectionCard letter="E" title="Contest Participants" tone="green">
+                <div>
+                  <p className="text-sm sm:text-base font-semibold" style={{ color: NAVY }}>
+                    Showcase your creativity and stand a chance to win{" "}
+                    <em className="font-extrabold">EXCITING PRIZES !</em>
+                  </p>
+                  <p className="text-sm text-slate-600 mt-0.5">Select one or more contests you wish to participate in.</p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {CONTESTS.map(({ id, icon: Icon, className }) => {
+                    const on = formData.contests.includes(id);
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="checkbox"
+                        aria-checked={on}
+                        onClick={() => toggleContest(id)}
+                        className={`${className} rounded-xl px-4 py-4 flex items-center gap-3 text-white text-sm font-bold shadow-md transition-all cursor-pointer ${on ? "ring-4 ring-offset-2 ring-[#1d3f7a]/30 scale-[1.02]" : ""}`}
+                      >
+                        <span className="w-4 h-4 rounded-[4px] border-2 border-white flex items-center justify-center shrink-0">
+                          {on && <Check className="w-3 h-3" strokeWidth={4} />}
+                        </span>
+                        <Icon className="w-7 h-7 shrink-0" strokeWidth={1.8} />
+                        <span className="text-left">{id}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="rounded-xl overflow-hidden grid grid-cols-1 md:grid-cols-[1.2fr_1fr] bg-gradient-to-r from-[#d6ead2] to-[#a9d9c4]">
+                  <p className="p-4 text-sm text-slate-700 md:border-r-2 border-[#2f9446]/60">
+                    Winners will be determined based on social media engagement (Likes, Comments and Shares) on entries
+                    featuring the official hashtags.
+                  </p>
+                  <div className="p-2 space-y-1.5">
+                    {HASHTAGS.map((h) => (
+                      <div key={h} className="bg-[#9fd5bf]/70 rounded px-3 py-1.5 text-center text-xs sm:text-sm font-extrabold italic whitespace-pre" style={{ color: NAVY }}>
+                        {h}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-4 pt-1">
+                  <Gift className="w-12 h-12 sm:w-14 sm:h-14 text-[#e3263a] shrink-0" strokeWidth={1.6} />
+                  <p className="text-sm sm:text-base text-[#e3263a] leading-snug">
+                    Winners will be announced on the <br className="hidden sm:block" />
+                    <strong className="italic">OPENING DAY</strong> of the{" "}
+                    <strong className="italic">HIMALAYAN GREEN ENERGY EXPO 2027</strong> <br className="hidden sm:block" />
+                    and rewarded with <strong className="italic text-lg sm:text-xl">exciting gift vouchers.</strong>
+                  </p>
+                </div>
+              </SectionCard>
+
+              {/* F. Terms & Condition */}
+              <SectionCard letter="F" title="Terms & Condition" tone="navy">
+                <ol className="list-decimal pl-5 space-y-1.5 text-sm font-semibold" style={{ color: NAVY }}>
+                  {TERMS.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ol>
+              </SectionCard>
+
+              {/* Schedule pills */}
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                {SCHEDULE.map((s) => (
+                  <div
+                    key={s.label}
+                    className="rounded-2xl bg-[#eceff1] shadow-[4px_6px_10px_-4px_rgba(15,23,42,0.35),-2px_-2px_6px_rgba(255,255,255,0.9)] px-3 py-3 text-center"
+                  >
+                    <div className="text-sm font-extrabold italic" style={{ color: NAVY }}>{s.label}</div>
+                    {s.lines.map((l) => (
+                      <div key={l} className="text-xs text-slate-600 leading-tight">{l}</div>
+                    ))}
+                  </div>
+                ))}
               </div>
 
               {errorMsg && (
-                <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-3">
+                <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center gap-3">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{errorMsg}</span>
                 </div>
               )}
 
-              {/* 1. Vehicle Category Selection */}
-              <div className="space-y-3">
-                <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider font-mono">
-                  1. Select Vehicle Category <span className="text-rose-500">*</span>
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {VEHICLE_CATEGORIES.map((cat) => {
-                    const Icon = cat.icon;
-                    const isSelected = formData.vehicleType === cat.id;
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => setFormData({ ...formData, vehicleType: cat.id })}
-                        className={`text-left p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-3.5 ${isSelected
-                          ? "bg-emerald-50/70 border-emerald-600 ring-2 ring-emerald-500/20"
-                          : "bg-slate-50/50 border-slate-200/80 hover:bg-white hover:border-slate-300"
-                          }`}
-                      >
-                        <div
-                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${isSelected
-                            ? "bg-[#007A5E] text-white"
-                            : "bg-white border border-slate-200 text-slate-600"
-                            }`}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-xs sm:text-sm font-bold text-slate-900">
-                            {cat.label}
-                          </div>
-                          <div className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
-                            {cat.desc}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 2. Driver & Contact Information */}
-              <div className="space-y-4 pt-2">
-                <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider font-mono border-b border-slate-100 pb-2">
-                  2. Driver &amp; Contact Details
-                </label>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Full Name <span className="text-rose-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Ramesh Shrestha"
-                      value={formData.fullName}
-                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Mobile / WhatsApp <span className="text-rose-500">*</span>
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="e.g. +977 9851000000"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Email Address <span className="text-rose-500">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="e.g. ramesh@example.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Organization / Club / Fleet (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. BYD Owners Club / NEA / Self"
-                      value={formData.organization}
-                      onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* 3. Vehicle Specifications */}
-              <div className="space-y-4 pt-2">
-                <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider font-mono border-b border-slate-100 pb-2">
-                  3. Vehicle Specifications
-                </label>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Vehicle Make &amp; Model
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. BYD Atto 3 / Tata Nexon EV"
-                      value={formData.vehicleMakeModel}
-                      onChange={(e) => setFormData({ ...formData, vehicleMakeModel: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Plate / Registration No.
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. BA PRA 01-028 CHA 1234"
-                      value={formData.registrationNumber}
-                      onChange={(e) => setFormData({ ...formData, registrationNumber: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Battery / Range (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. 60.4 kWh / 420 km"
-                      value={formData.batteryCapacity}
-                      onChange={(e) => setFormData({ ...formData, batteryCapacity: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Terms and Consent */}
-              <div className="pt-2 space-y-4">
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.agreeToTerms}
-                    onChange={(e) => setFormData({ ...formData, agreeToTerms: e.target.checked })}
-                    className="mt-1 w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500"
-                  />
-                  <span className="text-xs text-slate-600 leading-relaxed">
-                    I confirm that the registered electric vehicle is road-legal, insured, and operated by a licensed driver. I agree to adhere to event route marshals, traffic rules, and road safety regulations.
-                  </span>
-                </label>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-3.5 px-6 rounded-2xl bg-[#007A5E] hover:bg-[#006049] text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Submitting Registration...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Zap className="w-4 h-4 fill-current text-emerald-300" />
-                      <span>Register for EV Rally 2027</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </div>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#3f9b3a] via-[#2f9446] to-[#16885a] hover:brightness-110 text-white font-extrabold italic text-base tracking-wide shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>Submitting…</span>
+                  </>
+                ) : (
+                  <>
+                    <span>SUBMIT REGISTRATION</span>
+                    <ArrowRight className="w-5 h-5" />
+                  </>
+                )}
+              </button>
+              <p className="text-center text-xs text-slate-500">
+                Participation is free.{" "}
+                <a href="/images/attractions/green-drive-carnival.webp" target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-700">
+                  View the event poster
+                </a>
+              </p>
             </form>
           )}
         </div>
-      </div >
-    </div >
+      </div>
+    </div>
   );
 }
