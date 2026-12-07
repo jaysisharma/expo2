@@ -834,3 +834,20 @@ export async function deleteFirebasePdfLead(id: string): Promise<boolean> {
     return false;
   }
 }
+
+// ----------------- ONLINE (GATEWAY) PAYMENTS -----------------
+/** Every booking and registration, uncapped, so payment totals never stop at a list limit. */
+export async function getFirebasePaymentRecords(): Promise<{ stalls: any[]; registrations: any[] } | null> {
+  try {
+    const [stalls, registrations] = await Promise.all(
+      [COLLECTIONS.STALL_BOOKINGS, COLLECTIONS.REGISTRATIONS].map(async (name) => {
+        const snap = await getDocs(collection(db, name));
+        return snap.docs.map((d) => ({ ...d.data(), id: d.id }) as any);
+      })
+    );
+    return { stalls, registrations };
+  } catch (error) {
+    console.warn("Firestore getPaymentRecords error:", error);
+    return null;
+  }
+}

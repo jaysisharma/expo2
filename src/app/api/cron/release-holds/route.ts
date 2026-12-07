@@ -11,6 +11,7 @@ import {
 } from "@/lib/firebaseDb";
 import { getAdminSession } from "@/lib/session";
 import { HOLD_STATUS } from "@/lib/stallAvailability";
+import { reconcileKhaltiPayments } from "@/lib/reconcilePayments";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -39,6 +40,13 @@ export async function GET(req: Request) {
     return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
   const apply = isCron || new URL(req.url).searchParams.get("apply") === "1";
+
+  // Record Khalti payments that never reported back, before anything unpaid is released
+  if (isCron) {
+    await reconcileKhaltiPayments()
+      .then((r) => console.log("[release-holds] Khalti re-check:", JSON.stringify(r)))
+      .catch((error) => console.error("[release-holds] Khalti re-check failed:", error));
+  }
 
   try {
     const now = Date.now();
