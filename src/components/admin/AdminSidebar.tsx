@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import {
   FileDown,
   CreditCard,
+  History,
   LayoutDashboard,
   Store,
   Users,
@@ -102,6 +103,7 @@ export default function AdminSidebar({
     {
       group: "System",
       items: [
+        { label: "Activity Log", href: "/admin/activity-log", icon: History },
         { label: "Settings", href: "/admin/settings", icon: Settings },
       ],
     },

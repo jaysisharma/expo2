@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextResponse } from "next/server";
 import { CONTACT_DETAILS } from "@/data/contactInfo";
 import {
@@ -22,7 +23,7 @@ const DAYS = 7;
 
 // GET: run by the Vercel cron every Monday (see vercel.json), authorised with CRON_SECRET.
 // Admins can also call it: ?preview=1 shows the email in the browser, ?send=1 sends it now.
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const url = new URL(req.url);
   const cronSecret = process.env.CRON_SECRET;
   const isCron = !!cronSecret && req.headers.get("authorization") === `Bearer ${cronSecret}`;
@@ -82,3 +83,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ success: false, message: e?.message || "Failed to send report" }, { status: 500 });
   }
 }
+
+export const GET = withActivityLog("Weekly report", handleGET);

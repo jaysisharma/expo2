@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
@@ -153,7 +154,7 @@ export async function GET(req: NextRequest) {
 }
 
 // POST: Verify and Check In Attendee
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const staff = await getAuthorizedStaff(req);
   if (!staff) {
     return NextResponse.json({ success: false, message: "Unauthorized. Staff login required." }, { status: 401 });
@@ -251,7 +252,7 @@ export async function POST(req: NextRequest) {
 }
 
 // PUT: Undo / Toggle Check-in status
-export async function PUT(req: NextRequest) {
+async function handlePUT(req: NextRequest) {
   const staff = await getAuthorizedStaff(req);
   if (!staff) {
     return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 401 });
@@ -289,3 +290,6 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ success: false, message: "Update failed" }, { status: 500 });
   }
 }
+
+export const POST = withActivityLog("Gate check-in", handlePOST);
+export const PUT = withActivityLog("Gate check-in update", handlePUT);

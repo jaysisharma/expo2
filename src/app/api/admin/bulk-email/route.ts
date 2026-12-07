@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
@@ -74,7 +75,7 @@ export async function GET() {
   }
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   try {
     const body = await req.json();
     const { action, payload } = body;
@@ -230,3 +231,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = withActivityLog("Bulk email", handlePOST);

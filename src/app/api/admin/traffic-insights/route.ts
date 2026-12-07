@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextRequest, NextResponse } from "next/server";
 import type { TrafficSummary } from "@/lib/trafficInsights";
 import { getAdminSession } from "@/lib/session";
@@ -12,7 +13,7 @@ let windowStart = Date.now();
 let requestCount = 0;
 
 // POST: { summary: TrafficSummary } → { insights: Insight[] }
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   if (!(await getAdminSession(req))) {
     return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
@@ -46,3 +47,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, message: e?.message || "AI request failed" }, { status: 502 });
   }
 }
+
+export const POST = withActivityLog("Traffic insights generated", handlePOST);

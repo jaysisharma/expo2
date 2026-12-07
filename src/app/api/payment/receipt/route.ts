@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextResponse, after } from "next/server";
 import { tooManyRequests } from "@/lib/rateLimit";
 import type { UploadApiResponse } from "cloudinary";
@@ -36,7 +37,7 @@ const bad = (error: string, status = 400) => NextResponse.json({ success: false,
 
 // POST multipart: bookingId, email (the one used to book), file, optional amount + note.
 // The reference ID + booking email pair is what proves the uploader owns the booking.
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   try {
     const form = await req.formData();
     const bookingId = String(form.get("bookingId") || "").trim().toUpperCase();
@@ -251,3 +252,5 @@ export async function POST(req: Request) {
     return bad("Upload failed. Please try again in a moment.", 500);
   }
 }
+
+export const POST = withActivityLog("Payment receipt upload", handlePOST);

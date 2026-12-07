@@ -1,7 +1,9 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextResponse, after } from 'next/server';
 import { clientIp, tooManyRequests } from '@/lib/rateLimit';
 import { verifyTurnstile, TURNSTILE_ERROR } from "@/lib/turnstile";
 import { initializeKhaltiPayment } from '@/lib/khalti';
+import { logPayment } from '@/lib/paymentLog';
 import nodemailer from 'nodemailer';
 import fs from 'fs/promises';
 import path from 'path';
@@ -77,7 +79,7 @@ async function saveAdminData(data: any) {
   } catch {}
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   try {
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== 'object') {
@@ -450,6 +452,7 @@ export async function POST(req: Request) {
 
         // Remember which Khalti checkout belongs to this order (checked in the callback)
         await updateFirebaseRegistration(orderId, { khaltiPidx: khaltiResponse.pidx });
+        await logPayment('checkout_started', orderId, `Dinner x ${qty}, NPR ${totalAmountNPR}`);
         return NextResponse.json({
           success: true,
           orderId,
@@ -460,6 +463,7 @@ export async function POST(req: Request) {
         });
       } catch (err: any) {
         console.error('Khalti Gala initiation error:', err);
+        await logPayment('checkout_failed', orderId, String(err?.message || err));
         return NextResponse.json(
           {
             success: false,
@@ -488,3 +492,5 @@ export async function POST(req: Request) {
     );
   }
 }
+
+export const POST = withActivityLog("Networking Dinner booking", handlePOST);

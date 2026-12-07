@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/session";
 import { videosData as staticVideosData } from "@/data/videos";
@@ -31,7 +32,7 @@ export async function GET(req: Request) {
 }
 
 // POST: admin-only save of the full videos list
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   if (!(await getAdminSession(req))) {
     return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
@@ -52,3 +53,5 @@ export async function POST(req: Request) {
   const ok = await saveFirebaseVideos(body.videos);
   return NextResponse.json({ success: ok }, { status: ok ? 200 : 500 });
 }
+
+export const POST = withActivityLog("Videos updated", handlePOST);

@@ -1,5 +1,7 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextResponse, after } from "next/server";
 import { initializeKhaltiPayment } from "@/lib/khalti";
+import { logPayment } from "@/lib/paymentLog";
 import nodemailer from "nodemailer";
 import fs from "fs/promises";
 import path from "path";
@@ -194,7 +196,7 @@ async function saveAdminData(data: any) {
   } catch {}
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   try {
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") {
@@ -864,6 +866,7 @@ Website: https://www.higex.org
 
         // Remember which Khalti checkout belongs to this booking (checked in the callback)
         await saveStallBooking({ id: orderId, khaltiPidx: khaltiResponse.pidx });
+        await logPayment("checkout_started", orderId, `Stall ${stallListStr}, NPR ${amountNPR}`);
         return NextResponse.json({
           success: true,
           bookingId: orderId,
@@ -873,6 +876,7 @@ Website: https://www.higex.org
         });
       } catch (err: any) {
         console.error("Khalti initialization error:", err);
+        await logPayment("checkout_failed", orderId, String(err?.message || err));
         // The checkout never started: give the stalls back straight away and mark the booking failed
         await Promise.all(
           stallNumbers.map((num: string) =>
@@ -917,3 +921,5 @@ Website: https://www.higex.org
     );
   }
 }
+
+export const POST = withActivityLog("Stall booking", handlePOST);

@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextResponse } from "next/server";
 import {
   syncSheetRowsToDb,
@@ -36,7 +37,7 @@ const ADMIN_ONLY_ACTIONS = [
 
 const unauthorized = () => NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   try {
     const body = await req.json().catch(() => ({}));
     const { action, secret, rows, stallNo, status, companyName, bookedDate, contact, webhookUrl } = body;
@@ -239,3 +240,5 @@ export async function GET(req: Request) {
     sheetUrl: "https://docs.google.com/spreadsheets/d/1iDHOjkA6eNwazEpnwrMVmVD5I99sJvhF444Pn3tCNeE/edit",
   });
 }
+
+export const POST = withActivityLog("Stall sheet sync", handlePOST);

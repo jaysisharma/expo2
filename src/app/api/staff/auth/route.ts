@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
@@ -51,7 +52,7 @@ export async function GET(req: NextRequest) {
 }
 
 // POST: Staff Login (Supports email/password OR Gate Access Passcode)
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   try {
     if (!isAuthConfigured()) {
       return NextResponse.json(
@@ -142,8 +143,11 @@ export async function POST(req: NextRequest) {
 }
 
 // DELETE: Staff Logout
-export async function DELETE() {
+async function handleDELETE() {
   const response = NextResponse.json({ success: true, message: "Staff logged out." });
   response.cookies.delete(STAFF_COOKIE);
   return response;
 }
+
+export const POST = withActivityLog("Staff sign-in", handlePOST);
+export const DELETE = withActivityLog("Staff sign-out", handleDELETE);

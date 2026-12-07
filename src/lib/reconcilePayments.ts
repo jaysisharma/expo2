@@ -4,6 +4,7 @@ import "server-only";
 import { getFirebaseBoothOverrides, getFirebaseFloorPlan, getFirebasePaymentRecords } from "./firebaseDb";
 import { verifyKhaltiPayment } from "./khalti";
 import { expectedAmountPaisa, markOrderPaymentStatus, saveStallBooking } from "./orders";
+import { logPayment } from "./paymentLog";
 import { effectiveStallStatus, findOverride, isStatusTaken } from "./stallAvailability";
 
 export type ReconcileResult = {
@@ -48,6 +49,7 @@ export async function reconcileKhaltiPayments(): Promise<ReconcileResult> {
       const expected = await expectedAmountPaisa(r.id);
       if (expected === null || Number(payment.total_amount) < expected) {
         result.needsReview.push({ id: r.id, reason: "Khalti amount does not match the booking" });
+        await logPayment("needs_review", r.id, "Khalti amount does not match the booking");
         continue;
       }
 
@@ -62,16 +64,25 @@ export async function reconcileKhaltiPayments(): Promise<ReconcileResult> {
           transactionId: payment.transaction_id || "",
           paidAt: new Date().toISOString(),
         });
-        result.needsReview.push({ id: r.id, reason: `Paid, but stall ${lost.join(", ")} is now taken by another booking` });
+        const reason = `Paid, but stall ${lost.join(", ")} is now taken by another booking`;
+        result.needsReview.push({ id: r.id, reason });
+        await logPayment("needs_review", r.id, reason);
       } else {
         // Same path as a normal return from Khalti: books the stalls or emails the dinner pass
         await markOrderPaymentStatus(r.id, "PAID", r.khaltiPidx, payment.transaction_id);
       }
       result.recorded.push(r.id);
+      await logPayment("recheck_paid", r.id, `Transaction ${payment.transaction_id || "-"}`);
     } catch (error) {
       console.warn(`[reconcile] Could not check ${r.id}:`, error);
       result.notChecked++;
+      await logPayment("recheck_error", r.id, String((error as Error)?.message || error));
     }
   }
+  await logPayment(
+    "recheck_run",
+    "-",
+    `Checked ${result.checked}, recorded ${result.recorded.length}, needs review ${result.needsReview.length}, not checked ${result.notChecked}`
+  );
   return result;
 }

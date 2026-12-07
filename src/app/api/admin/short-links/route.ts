@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/session";
 import {
@@ -21,7 +22,7 @@ export async function GET(req: Request) {
 }
 
 // POST: create { code?, path, source, medium?, campaign? }
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const session = await getAdminSession(req);
   if (!session) return NextResponse.json({ success: false }, { status: 401 });
 
@@ -58,9 +59,12 @@ export async function POST(req: Request) {
 }
 
 // DELETE: ?code=…
-export async function DELETE(req: Request) {
+async function handleDELETE(req: Request) {
   if (!(await getAdminSession(req))) return NextResponse.json({ success: false }, { status: 401 });
   const code = clean(new URL(req.url).searchParams.get("code"), 40);
   if (!code) return NextResponse.json({ success: false }, { status: 400 });
   return NextResponse.json({ success: await deleteFirebaseShortLink(code) });
 }
+
+export const POST = withActivityLog("Short link saved", handlePOST);
+export const DELETE = withActivityLog("Short link deleted", handleDELETE);
