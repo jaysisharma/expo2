@@ -6,6 +6,21 @@ import Image from 'next/image';
 import { Calendar, Clock, MapPin, ArrowRight, Car, Bike, Zap } from 'lucide-react';
 import { ScrollReveal } from '@/components/ui';
 
+const CLOUDINARY_VIDEO = 'https://res.cloudinary.com/gztboref/video/upload';
+// `so_<seconds>` picks the frame Cloudinary uses as the still shown before playing
+const VIDEOS = [
+  {
+    title: 'A glimpse of the carnival',
+    src: `${CLOUDINARY_VIDEO}/v1796619545/expo/videos/green-drive-glimpse.mp4`,
+    poster: `${CLOUDINARY_VIDEO}/so_41/v1796619545/expo/videos/green-drive-glimpse.jpg`,
+  },
+  {
+    title: 'The rally route',
+    src: `${CLOUDINARY_VIDEO}/v1796619580/expo/videos/green-drive-route.mp4`,
+    poster: `${CLOUDINARY_VIDEO}/so_35/v1796619580/expo/videos/green-drive-route.jpg`,
+  },
+];
+
 export function GreenDriveCarnivalSection() {
   return (
     <section
@@ -83,6 +98,26 @@ export function GreenDriveCarnivalSection() {
                   <span className="text-xs text-emerald-100/70">Free participation</span>
                 </div>
               </div>
+            </div>
+
+            {/* Videos */}
+            <div className="relative z-10 mt-10 pt-8 border-t border-emerald-800/60 grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-2xl mx-auto">
+              {VIDEOS.map((v) => (
+                <figure key={v.src} className="w-full max-w-[300px] mx-auto">
+                  <div className="aspect-[9/16] rounded-2xl overflow-hidden bg-black ring-1 ring-white/10">
+                    <video
+                      src={v.src}
+                      poster={v.poster}
+                      controls
+                      playsInline
+                      preload="none"
+                      aria-label={v.title}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <figcaption className="mt-3 text-center text-sm font-semibold text-white">{v.title}</figcaption>
+                </figure>
+              ))}
             </div>
           </div>
         </ScrollReveal>
