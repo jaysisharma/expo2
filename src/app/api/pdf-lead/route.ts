@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextResponse } from "next/server";
 import { addFirebasePdfLead } from "@/lib/firebaseDb";
 import { attributionFields } from "@/lib/attribution";
@@ -26,7 +27,7 @@ function documentKey(pdfUrl: string) {
   return null;
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   if (tooManyRequests(req, "pdf-lead", 20, 60 * 60 * 1000)) {
     return NextResponse.json({ success: false, message: "Too many requests" }, { status: 429 });
   }
@@ -66,3 +67,5 @@ export async function POST(req: Request) {
 
   return NextResponse.json({ success: ok }, { status: ok ? 200 : 500 });
 }
+
+export const POST = withActivityLog("Brochure download", handlePOST);

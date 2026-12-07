@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/session";
 import { deleteFirebasePdfLead, getFirebasePdfLeads } from "@/lib/firebaseDb";
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
 }
 
 // DELETE ?id=…: remove one download record (e.g. a test entry or a removal request). Admin only.
-export async function DELETE(req: Request) {
+async function handleDELETE(req: Request) {
   if (!(await getAdminSession(req))) {
     return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
@@ -28,3 +29,5 @@ export async function DELETE(req: Request) {
   const ok = await deleteFirebasePdfLead(id);
   return NextResponse.json({ success: ok }, { status: ok ? 200 : 500 });
 }
+
+export const DELETE = withActivityLog("PDF download record deleted", handleDELETE);

@@ -6,8 +6,35 @@ import StatCard from "@/components/admin/StatCard";
 import DataTable, { Column } from "@/components/admin/DataTable";
 import type { OnlinePayment } from "@/lib/onlinePayments";
 import type { ReconcileResult } from "@/lib/reconcilePayments";
+import type { PaymentEvent, PaymentLogEntry } from "@/lib/paymentLog";
 
-type Summary = { payments: OnlinePayment[]; people: number; totalNPR: number; unfinished: number };
+type Summary = {
+  payments: OnlinePayment[];
+  people: number;
+  totalNPR: number;
+  unfinished: number;
+  logs: PaymentLogEntry[] | null;
+};
+
+const EVENT_LABELS: Record<PaymentEvent, string> = {
+  checkout_started: "Checkout started",
+  checkout_failed: "Checkout failed to start",
+  paid: "Paid",
+  not_paid: "Not paid",
+  rejected: "Rejected",
+  verify_error: "Verification error",
+  recheck_paid: "Paid (found by re-check)",
+  needs_review: "Needs review",
+  recheck_error: "Re-check could not verify",
+  recheck_run: "Re-check finished",
+};
+
+const LOG_COLUMNS: Column<PaymentLogEntry>[] = [
+  { key: "ts", header: "When", render: (l) => fmtDate(l.ts) },
+  { key: "event", header: "Event", render: (l) => EVENT_LABELS[l.event] || l.event },
+  { key: "orderId", header: "Reference", render: (l) => <span className="font-mono">{l.orderId}</span> },
+  { key: "detail", header: "Detail" },
+];
 
 const fmtDate = (iso: string) =>
   iso
@@ -149,6 +176,17 @@ export default function AdminOnlinePaymentsPage() {
             columns={COLUMNS}
             searchFields={["name", "email", "phone", "id", "transactionId"]}
           />
+          {data.logs ? (
+            <DataTable
+              title="Activity log"
+              subtitle="Latest 200 online payment events, newest first"
+              data={data.logs}
+              columns={LOG_COLUMNS}
+              searchFields={["orderId", "event", "detail"]}
+            />
+          ) : (
+            <div className="text-sm text-rose-700">Could not load the activity log.</div>
+          )}
         </>
       )}
     </div>

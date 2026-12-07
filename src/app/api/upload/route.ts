@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextRequest, NextResponse } from "next/server";
 import cloudinary from "@/lib/cloudinary";
 import { UploadApiResponse } from "cloudinary";
@@ -11,7 +12,7 @@ const PUBLIC_TYPES = /^(image\/(png|jpe?g|webp|heic|heif)|application\/pdf)$/i;
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   try {
     const contentType = req.headers.get("content-type") || "";
     const isAdmin = !!(await getAdminSession(req));
@@ -115,3 +116,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = withActivityLog("File upload", handlePOST);

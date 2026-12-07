@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextRequest, NextResponse } from "next/server";
 import { getStaffOrAdminSession } from "@/lib/session";
 import { tooManyRequests } from "@/lib/rateLimit";
@@ -163,7 +164,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   try {
     // Only authorized staff or admin can mark check-ins
     if (!(await getStaffOrAdminSession(req))) {
@@ -221,3 +222,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = withActivityLog("Pass verification", handlePOST);

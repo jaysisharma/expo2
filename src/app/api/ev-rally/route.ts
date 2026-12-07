@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
@@ -31,7 +32,7 @@ function createTransporter() {
   });
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   try {
     const body = await req.json();
 
@@ -215,3 +216,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = withActivityLog("EV rally registration", handlePOST);

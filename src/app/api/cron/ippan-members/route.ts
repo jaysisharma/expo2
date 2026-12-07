@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextResponse } from "next/server";
 import { getFirebaseMembers, saveFirebaseMembers } from "@/lib/firebaseDb";
 import { getAdminSession } from "@/lib/session";
@@ -40,7 +41,7 @@ const summary = (plan: Awaited<ReturnType<typeof buildPlan>>) => ({
 // GET: run daily by the Vercel cron (see vercel.json), authorised with CRON_SECRET, and applied
 // automatically unless it would remove more than MAX_AUTO_REMOVALS people.
 // Admins get a preview of the changes without saving anything.
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const cronSecret = process.env.CRON_SECRET;
   const isCron = !!cronSecret && req.headers.get("authorization") === `Bearer ${cronSecret}`;
   const isAdmin = !isCron && !!(await getAdminSession(req));
@@ -69,7 +70,7 @@ export async function GET(req: Request) {
 
 // POST: admin syncs now (the "Sync from IPPAN" button). The admin page reads the committee in the
 // browser and sends it as `committee`; `dryRun` returns the preview without saving.
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   if (!(await getAdminSession(req))) {
     return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
@@ -83,3 +84,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, message: error.message }, { status: 502 });
   }
 }
+
+export const GET = withActivityLog("IPPAN members sync", handleGET);
+export const POST = withActivityLog("IPPAN members sync", handlePOST);

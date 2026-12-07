@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import fs from "fs/promises";
@@ -82,7 +83,7 @@ export async function GET(req: Request) {
 }
 
 // POST: login, register (Super Admin only), or logout
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   try {
     const body = await req.json();
     const { action, email, password, name, organization, role } = body;
@@ -280,3 +281,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, message: "Authentication failed" }, { status: 500 });
   }
 }
+
+export const POST = withActivityLog("Admin sign-in / sign-out", handlePOST);

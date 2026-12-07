@@ -5,7 +5,7 @@ import { logCrawlerHit } from "@/lib/crawlerLog";
 import { ADMIN_COOKIE, STAFF_COOKIE, verifySession } from "@/lib/session";
 
 // APIs that need an admin login for every method
-const ADMIN_ONLY_APIS = ["/api/admin/bulk-email", "/api/admin/pdf-leads", "/api/admin/online-payments", "/api/admin/traffic-insights", "/api/admin/short-links", "/api/news/scrape"];
+const ADMIN_ONLY_APIS = ["/api/admin/bulk-email", "/api/admin/pdf-leads", "/api/admin/online-payments", "/api/admin/activity-log", "/api/admin/traffic-insights", "/api/admin/short-links", "/api/news/scrape"];
 // APIs whose GET is public (the website reads them) but whose writes need an admin login
 const ADMIN_WRITE_APIS = [
   "/api/about",

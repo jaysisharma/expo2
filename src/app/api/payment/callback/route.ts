@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyKhaltiPayment } from "@/lib/khalti";
+import { logPayment } from "@/lib/paymentLog";
 import { expectedAmountPaisa, findOrder, markOrderPaymentStatus } from "@/lib/orders";
 
 export const dynamic = "force-dynamic";
@@ -48,6 +49,7 @@ export async function GET(request: Request) {
         pidx,
         transaction_id || verification.transaction_id
       );
+      await logPayment("paid", purchase_order_id, `Transaction ${transaction_id || verification.transaction_id || "-"}`);
 
       const isGala =
         searchParams.get("type") === "gala" ||
@@ -72,6 +74,14 @@ export async function GET(request: Request) {
       if (expectedPidx && expectedPidx === pidx) {
         await markOrderPaymentStatus(purchase_order_id, "FAILED", pidx);
       }
+      // Only for real orders: this URL is public and must not be a way to fill the log
+      if (order) {
+        await logPayment(
+          problems.length ? "rejected" : "not_paid",
+          purchase_order_id,
+          [`Khalti status: ${verification.status}`, ...problems].join("; ")
+        );
+      }
       return NextResponse.redirect(
         new URL(
           `/payment/failed?id=${encodeURIComponent(purchase_order_id)}&gateway=khalti&reason=${encodeURIComponent(
@@ -83,6 +93,8 @@ export async function GET(request: Request) {
     }
   } catch (error: any) {
     console.error("Khalti callback processing error:", error);
+    const known = await findOrder(purchase_order_id).catch(() => null);
+    if (known) await logPayment("verify_error", purchase_order_id, String(error?.message || error));
     return NextResponse.redirect(
       new URL(
         `/payment/failed?id=${encodeURIComponent(purchase_order_id)}&error=${encodeURIComponent(

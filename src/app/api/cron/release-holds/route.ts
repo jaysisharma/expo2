@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextResponse } from "next/server";
 import {
   getFirebaseBoothOverrides,
@@ -32,7 +33,7 @@ const isExpired = (holdExpiresAt: unknown, now: number) => {
 // "Book" reservations still unpaid after their payment window (BOOKING_PAYMENT_MINUTES).
 // Expired windows already count as free (lib/stallAvailability); this tidies the records.
 // Admins can call it too: it previews what would be released; add ?apply=1 to release now.
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const cronSecret = process.env.CRON_SECRET;
   const isCron = !!cronSecret && req.headers.get("authorization") === `Bearer ${cronSecret}`;
   const isAdmin = !isCron && !!(await getAdminSession(req));
@@ -169,3 +170,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ success: false, message: error?.message || "Release failed" }, { status: 500 });
   }
 }
+
+export const GET = withActivityLog("Release expired holds", handleGET);

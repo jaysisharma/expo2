@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextRequest, NextResponse } from "next/server";
 import { tooManyRequests } from "@/lib/rateLimit";
 import { getAdminSession } from "@/lib/session";
@@ -19,7 +20,7 @@ function requestAppUrl(req: NextRequest) {
   return appUrl || "https://www.higex.org";
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   try {
     const body = await req.json();
     const passId = typeof body.passId === "string" ? body.passId.trim() : "";
@@ -65,3 +66,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = withActivityLog("Entry pass email", handlePOST);

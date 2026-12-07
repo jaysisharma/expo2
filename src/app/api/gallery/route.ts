@@ -1,3 +1,4 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/session";
 import { galleryData as staticGalleryData } from "@/data/gallery";
@@ -33,7 +34,7 @@ export async function GET(req: Request) {
 }
 
 // POST: admin-only save of the full items list
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   if (!(await getAdminSession(req))) {
     return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
@@ -54,3 +55,5 @@ export async function POST(req: Request) {
   const ok = await saveFirebaseGallery(body.items);
   return NextResponse.json({ success: ok }, { status: ok ? 200 : 500 });
 }
+
+export const POST = withActivityLog("Gallery updated", handlePOST);

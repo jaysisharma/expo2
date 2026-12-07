@@ -1,6 +1,7 @@
+import { withActivityLog } from "@/lib/activityLog";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   try {
     const { url } = await req.json();
 
@@ -217,3 +218,5 @@ export async function GET() {
     scrapedAt: new Date().toISOString(),
   });
 }
+
+export const POST = withActivityLog("News fetched", handlePOST);
