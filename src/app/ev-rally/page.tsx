@@ -559,6 +559,14 @@ export default function EVRallyPage() {
             </form>
           )}
         </div>
+
+        <Image
+          src="/images/ev-rally/naa-fia-member.webp"
+          alt="Nepal Automobiles' Association, member of FIA"
+          width={1147}
+          height={467}
+          className="mt-8 mx-auto w-full max-w-md h-auto rounded-xl shadow-md"
+        />
       </div>
     </div>
   );
