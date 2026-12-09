@@ -45,14 +45,6 @@ const TERMS = [
   "The organizers' decision is final.",
 ];
 
-const SCHEDULE = [
-  { label: "Date", lines: ["Sat, 9 Jan 2027", "(Poush 25 2083)"] },
-  { label: "Route", lines: ["Bhrikutimandap - Pharping", "Hydropower Station"] },
-  { label: "Reporting", lines: ["8:00 AM"] },
-  { label: "Flag - Off", lines: ["9:00 AM"] },
-  { label: "Carnival", lines: ["12:15 - 4:00", "Pharping"] },
-];
-
 const EMPTY_FORM = {
   participationType: "Individual" as string,
   organization: "",
@@ -511,20 +503,15 @@ export default function EVRallyPage() {
                 </ol>
               </SectionCard>
 
-              {/* Schedule pills */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                {SCHEDULE.map((s) => (
-                  <div
-                    key={s.label}
-                    className="rounded-2xl bg-[#eceff1] shadow-[4px_6px_10px_-4px_rgba(15,23,42,0.35),-2px_-2px_6px_rgba(255,255,255,0.9)] px-3 py-3 text-center"
-                  >
-                    <div className="text-sm font-extrabold italic" style={{ color: NAVY }}>{s.label}</div>
-                    {s.lines.map((l) => (
-                      <div key={l} className="text-xs text-slate-600 leading-tight">{l}</div>
-                    ))}
-                  </div>
-                ))}
-              </div>
+              {/* Schedule timeline (artwork from the printed form) */}
+              <Image
+                src="/images/ev-rally/schedule-timeline.webp"
+                alt="Date: Saturday 9 January 2027 (Poush 25 2083). Route: Bhrikutimandap to Pharping Hydropower Station. Reporting 8:00 AM. Flag-Off 9:00 AM. Carnival 12:15 PM to 4:00 PM at Pharping."
+                width={1934}
+                height={319}
+                sizes="(min-width: 896px) 832px, 100vw"
+                className="w-full h-auto mix-blend-multiply"
+              />
 
               {errorMsg && (
                 <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center gap-3">

@@ -247,6 +247,27 @@ export function Navbar() {
 
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // On the EV rally form the navbar slides up out of view while scrolling down
+  // (more room to read) and returns as soon as the user scrolls back up.
+  const hideOnScroll = pathname === '/ev-rally';
+  const [navHidden, setNavHidden] = useState(false);
+  useEffect(() => {
+    if (!hideOnScroll) {
+      setNavHidden(false);
+      return;
+    }
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 80) setNavHidden(false);
+      else if (y > lastY + 4) setNavHidden(true);
+      else if (y < lastY - 4) setNavHidden(false);
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [hideOnScroll]);
+
   const handleMouseEnter = (id: string) => {
     if (closeTimeoutRef.current) {
       clearTimeout(closeTimeoutRef.current);
@@ -290,7 +311,9 @@ export function Navbar() {
 
   return (
     <header
-      className="sticky top-0 z-50 w-full bg-white border-b border-slate-200/90 shadow-xs"
+      className={`sticky top-0 z-50 w-full bg-white border-b border-slate-200/90 shadow-xs transition-transform duration-300 ${
+        hideOnScroll && navHidden && !mobileOpen && !activeDropdown ? '-translate-y-full' : 'translate-y-0'
+      }`}
       onMouseLeave={handleMouseLeave}
     >
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-20 sm:h-[88px] lg:h-[96px] flex items-center justify-between gap-4">
