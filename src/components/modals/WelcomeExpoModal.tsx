@@ -53,7 +53,7 @@ export default function WelcomeExpoModal() {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-4">
           {/* Light translucent backdrop so hero section stays visible */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -63,33 +63,59 @@ export default function WelcomeExpoModal() {
             className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
           />
 
-          {/* Poster popup */}
+          {/* Poster popups */}
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 15 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="relative z-10 w-full max-w-[min(32rem,calc((100dvh-2rem)*0.8))]"
+            className="relative z-10 flex flex-col items-end gap-2 max-w-full"
           >
             <button
               onClick={handleClose}
               aria-label="Close"
-              className="absolute top-2 right-2 z-10 p-1.5 rounded-full bg-black/60 text-white hover:bg-black/80 cursor-pointer transition-colors"
+              className="p-1.5 rounded-full bg-black/60 text-white hover:bg-black/80 cursor-pointer transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <Link href="/book-stall" onClick={handleClose} className="block">
-              <Image
-                src="/popup.jpg"
-                alt="3 reasons to participate at Himalayan Green Energy Expo 2027, 17-19 January 2027, Bhrikutimandap, Kathmandu. Book your space now."
-                width={1080}
-                height={1350}
-                priority
-                sizes="(max-width: 640px) 100vw, 32rem"
-                className="w-full h-auto rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
-              />
-            </Link>
+            <div className="flex flex-col sm:flex-row items-center sm:items-end justify-center gap-3 sm:gap-4">
+              <Link
+                href="/ev-rally"
+                onClick={handleClose}
+                className="flex flex-col shrink-0 rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.6)] ring-2 ring-[#dc2638]/90"
+              >
+                <div className="bg-gradient-to-r from-[#dc2638] to-[#b91c1c] text-white text-center px-2.5 py-1.5 leading-tight">
+                  <p className="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-white/95">
+                    Required to Participate
+                  </p>
+                  <p className="text-[11px] sm:text-xs font-bold">
+                    Register by Jan 5, 2027
+                  </p>
+                </div>
+                <Image
+                  src="/popup-ev-rally.jpg"
+                  alt="Green Drive Carnival — World Heritage to Hydro Heritage EV Rally, sub event of Himalayan Green Energy Expo. Poush 25, 2083 | Jan 9, 2027, Saturday. Registration mandatory by January 5, 2027 to participate. Scan or click for EV registration."
+                  width={960}
+                  height={1600}
+                  priority
+                  sizes="(max-width: 640px) 186px, 270px"
+                  className="h-[min(calc((100dvh-8.5rem)/2),20rem)] sm:h-[min(60dvh,27rem,calc((100vw-3.5rem)/1.4))] w-auto aspect-[3/5]"
+                />
+              </Link>
+
+              <Link href="/book-stall" onClick={handleClose} className="block shrink-0">
+                <Image
+                  src="/popup.jpg"
+                  alt="3 reasons to participate at Himalayan Green Energy Expo 2027, 17-19 January 2027, Bhrikutimandap, Kathmandu. Book your space now."
+                  width={1080}
+                  height={1350}
+                  priority
+                  sizes="(max-width: 640px) 248px, 346px"
+                  className="h-[min(calc((100dvh-8.5rem)/2),20rem)] sm:h-[min(60dvh,27rem,calc((100vw-3.5rem)/1.4))] w-auto aspect-[4/5] rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
+                />
+              </Link>
+            </div>
           </motion.div>
         </div>
       )}

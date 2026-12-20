@@ -323,6 +323,20 @@ export default function EVRallyPage() {
               onFocusCapture={() => trackFunnel("ev_rally", "start")}
               className="space-y-6"
             >
+              {/* Mandatory registration deadline notice */}
+              <div
+                role="note"
+                className="rounded-2xl bg-[#dc2638] text-white px-5 py-3.5 shadow-md flex items-start sm:items-center gap-3 ring-1 ring-white/25"
+              >
+                <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 sm:mt-0" />
+                <p className="text-sm sm:text-[15px] leading-snug">
+                  <strong className="font-extrabold uppercase tracking-wide">Registration Mandatory to Participate</strong>
+                  <span className="block sm:inline sm:ml-2 font-medium text-white/95">
+                    Deadline: <strong className="font-extrabold underline underline-offset-2">Tuesday, 5 January 2027 (Poush 21, 2083)</strong>. Pre-registration is required for every vehicle joining the rally.
+                  </span>
+                </p>
+              </div>
+
               {/* A. Participant Details */}
               <SectionCard letter="A" title="Participant Details" tone="green">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4" role="radiogroup" aria-label="Participation type">
@@ -537,9 +551,9 @@ export default function EVRallyPage() {
                   </>
                 )}
               </button>
-              <p className="text-center text-xs text-slate-500">
-                Participation is free.{" "}
-                <a href="/images/attractions/green-drive-carnival.webp" target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-700">
+              <p className="text-center text-xs text-slate-600">
+                Participation is free · <strong className="text-[#b91c1c]">Registration mandatory by 5 Jan 2027</strong>.{" "}
+                <a href="/images/attractions/green-drive-carnival.webp" target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-800">
                   View the event poster
                 </a>
               </p>
