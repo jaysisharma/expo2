@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Calendar, Clock, MapPin, ArrowRight, Car, Bike, Zap } from 'lucide-react';
+import { Calendar, Clock, MapPin, ArrowRight, Car, Bike, Zap, AlertCircle } from 'lucide-react';
 import { ScrollReveal } from '@/components/ui';
 
 const CLOUDINARY_VIDEO = 'https://res.cloudinary.com/gztboref/video/upload';
@@ -80,6 +80,13 @@ export function GreenDriveCarnivalSection() {
                     <Clock className="w-4 h-4 text-[#00E599] shrink-0" />
                     <span className="font-semibold">Reporting 8:00 AM · Flag-off 9:00 AM · Carnival 12:15–4:00 PM</span>
                   </div>
+                  <div className="flex items-start gap-2.5 rounded-xl bg-[#dc2638]/20 border border-[#ff6b7a]/50 px-3.5 py-2.5 text-sm text-white">
+                    <AlertCircle className="w-4 h-4 text-[#ff8a95] shrink-0 mt-0.5" />
+                    <span>
+                      <strong className="font-bold text-[#ffb4bc]">Registration mandatory to participate:</strong>{' '}
+                      Pre-register by <strong className="font-bold underline underline-offset-2">Tuesday, 5 January 2027 (Poush 21, 2083)</strong>.
+                    </span>
+                  </div>
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-emerald-100/80 pt-1">
                     <span className="flex items-center gap-1.5"><Car className="w-3.5 h-3.5" /> Electric cars &amp; SUVs</span>
                     <span className="flex items-center gap-1.5"><Bike className="w-3.5 h-3.5" /> EV two-wheelers</span>
@@ -95,7 +102,7 @@ export function GreenDriveCarnivalSection() {
                     <span>Register Your EV</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
-                  <span className="text-xs text-emerald-100/70">Free participation</span>
+                  <span className="text-xs text-emerald-100/80">Free participation · Register by 5 Jan 2027</span>
                 </div>
               </div>
             </div>
