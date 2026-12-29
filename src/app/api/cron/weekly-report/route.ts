@@ -6,9 +6,9 @@ import {
   getFirebaseFunnelEvents,
   getFirebaseInquiries,
   getFirebasePdfLeads,
-  getFirebaseRegistrations,
   getFirebaseTrafficVisits,
 } from "@/lib/firebaseDb";
+import { getAllRegistrations } from "@/lib/registrationCache";
 import { getAdminSession } from "@/lib/session";
 import { buildTrafficSummary, withinDays } from "@/lib/trafficSummary";
 import { ruleBasedInsights } from "@/lib/trafficInsights";
@@ -37,7 +37,7 @@ async function handleGET(req: Request) {
     getFirebaseTrafficVisits(since),
     getFirebaseCrawlerStats(since.slice(0, 10)),
     getFirebaseFunnelEvents(since),
-    getFirebaseRegistrations(),
+    getAllRegistrations(),
     getFirebaseInquiries(),
     getFirebasePdfLeads(1000),
   ]);

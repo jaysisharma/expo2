@@ -225,7 +225,9 @@ export default function StaffCheckinPage() {
     if (!staffEmail) return;
 
     fetchData();
-    const interval = setInterval(fetchData, 15000);
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchData();
+    }, 30000);
     return () => clearInterval(interval);
   }, [staffEmail, fetchData]);
 

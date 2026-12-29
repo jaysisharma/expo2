@@ -178,7 +178,7 @@ export default function InteractiveFloorPlan({
       try {
         const [res, adminRes] = await Promise.all([
           fetch(`/api/floor-plan/save?t=${Date.now()}`, { cache: "no-store" }),
-          fetch(`/api/admin/data?t=${Date.now()}`, { cache: "no-store" }).catch(() => null),
+          fetch("/api/public/site-data").catch(() => null),
         ]);
         const json = await res.json();
         let loadedElements = elements;

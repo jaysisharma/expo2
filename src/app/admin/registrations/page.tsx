@@ -88,8 +88,10 @@ export default function AdminRegistrationsPage() {
     fetchData();
     fetchBadgeTemplates();
 
-    // Auto-refresh every 30 seconds so new registrations appear without manual reload
-    const interval = setInterval(() => fetchData(), 30000);
+    // Auto-refresh every 60 seconds so new registrations appear without manual reload
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchData();
+    }, 60000);
 
     const handleTemplatesUpdated = (e: any) => {
       if (e.detail) {

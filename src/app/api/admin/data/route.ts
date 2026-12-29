@@ -28,34 +28,31 @@ const ROOT_ADMIN_DATA_PATH = path.join(process.cwd(), "data", "adminData.json");
 const SRC_ADMIN_DATA_PATH = path.join(process.cwd(), "src", "data", "adminData.json");
 
 import {
-  getFirebaseRegistrations,
   addFirebaseRegistration,
   toggleFirebaseCheckin,
   deleteFirebaseRegistration,
-  getFirebaseBoothOverrides,
   setFirebaseBoothOverride,
   clearAllFirebaseBoothOverrides,
-  getFirebaseInquiries,
   addFirebaseInquiry,
   updateFirebaseInquiryStatus,
   deleteFirebaseInquiry,
-  getFirebaseSettings,
   updateFirebaseSettings,
-  getFirebaseNews,
   saveFirebaseNews,
-  getFirebaseCurrentPartners,
   saveFirebaseCurrentPartners,
-  getFirebaseSponsorshipHolds,
   setFirebaseSponsorshipHold,
-  getFirebaseStallBookings,
 } from "@/lib/firebaseDb";
 import { pushStallToGoogleSheet } from "@/lib/googleSheetSync";
 import { newId } from "@/lib/ids";
+import { forgetRegistration, getAllRegistrations, rememberRegistration } from "@/lib/registrationCache";
+import { getPublicSiteData } from "@/lib/siteData";
+import { readContent, readOffice } from "@/lib/dbCache";
 
 // In-memory store for serverless environments (Vercel)
 let memoryAdminData: any = null;
 
-async function getAdminData() {
+// `fresh` looks for registration changes right now; `live` also re-reads everything else.
+// `fromDatabase: false` in the result means these are local fallback files, not live data.
+async function getAdminData({ fresh = false, live = false } = {}) {
   // Read local file fallback data for merging
   let localData: any = null;
   try {
@@ -70,19 +67,14 @@ async function getAdminData() {
 
   // Always try Firebase Firestore first — it's the persistent source of truth on Vercel
   try {
-    const [fbRegs, fbBooths, fbInqs, fbSettings, fbNews, fbPartners, fbSponsorHolds, fbStallBookings] = await Promise.all([
-      getFirebaseRegistrations(),
-      getFirebaseBoothOverrides(),
-      getFirebaseInquiries(),
-      getFirebaseSettings(),
-      getFirebaseNews(),
-      getFirebaseCurrentPartners(),
-      getFirebaseSponsorshipHolds(),
-      getFirebaseStallBookings(),
-    ]);
+    const regs = await getAllRegistrations({ force: fresh });
+    if (regs !== null) {
+      // Admin screens refresh often, so these come from the stored copy unless something changed
+      const [content, office] = await Promise.all([readContent({ live }), readOffice({ live })]);
+      const { booths: fbBooths, holds: fbSponsorHolds, settings: fbSettings, news: fbNews, partners: fbPartners } = content;
+      const { inquiries: fbInqs, stallBookings: fbStallBookings } = office;
+      const failed = [fbBooths, fbInqs, fbSponsorHolds, fbStallBookings].some((v) => v === null);
 
-    // Use Firebase data whenever the connection succeeds (even if arrays are empty)
-    if (fbRegs !== null) {
       const defaultSettings = {
         eventName: "Himalayan Green Energy Expo Nepal 2027",
         eventDates: "Magh 3 – 5 · 17–19 Jan 2027",
@@ -101,8 +93,8 @@ async function getAdminData() {
         ...(fbSponsorHolds || {}),
       };
 
-      memoryAdminData = {
-        registrations: fbRegs || [],
+      const value = {
+        fromDatabase: !failed,
         inquiries: fbInqs || [],
         boothOverrides: mergedBoothOverrides,
         packageOverrides: mergedPackageOverrides,
@@ -111,6 +103,7 @@ async function getAdminData() {
         news: fbNews !== null ? fbNews : [],
         currentPartners: fbPartners !== null ? fbPartners : [],
       };
+      memoryAdminData = { ...value, registrations: regs };
       return memoryAdminData;
     }
   } catch (e) {
@@ -175,34 +168,6 @@ async function saveAdminData(data: any) {
   return saveQueue;
 }
 
-// What visitors may see of stall / package overrides: availability and display data only.
-// Contact details and booking references stay admin-only (a booking ref + email is what
-// authorises a receipt upload).
-const PUBLIC_BOOTH_FIELDS = [
-  "status", "exhibitorName", "boothNumber", "dimensions", "sizeSqM", "isPrime",
-  "priceNPR", "priceUSD", "primeChargeNPR", "primeChargeUSD",
-  "is72hHold", "holdExpiresAt", "reservationExpiresAt", "updatedAt",
-];
-// Settings the public pages read. Anything else (e.g. the Google Sheets webhook URL) stays admin-only.
-const PUBLIC_SETTINGS_FIELDS = ["currencyRateUSD_NPR", "venue", "registrationsOpen", "stallBookingsOpen", "eventName", "eventDates", "updatedAt", "primeStallSurchargePercent"];
-function pick(obj: Record<string, any> | undefined, fields: string[]) {
-  const out: Record<string, any> = {};
-  for (const f of fields) if (obj && obj[f] !== undefined) out[f] = obj[f];
-  return out;
-}
-const PUBLIC_PACKAGE_FIELDS = ["packageId", "packageName", "status", "is72hHold", "holdExpiresAt", "deleted", "updatedAt"];
-
-function publicOverrides(overrides: Record<string, any> | undefined, fields: string[]) {
-  const out: Record<string, any> = {};
-  for (const [key, value] of Object.entries(overrides || {})) {
-    if (!value || typeof value !== "object") continue;
-    const kept: Record<string, any> = {};
-    for (const f of fields) if (value[f] !== undefined) kept[f] = value[f];
-    out[key] = kept;
-  }
-  return out;
-}
-
 // Pass types the public registration form may create without payment
 function publicPassType(requested: unknown) {
   const value = typeof requested === "string" ? requested.trim() : "";
@@ -220,24 +185,16 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
-    const data = await getAdminData();
-
-    // Public pages (news, floor plan, stall booking) only get non-personal data
+    // Public pages only get non-personal data, and never cause registrations to be read.
+    // (They use /api/public/site-data; this covers tabs opened before that existed.)
     if (!isAdmin) {
       return NextResponse.json(
-        {
-          success: true,
-          data: {
-            news: data.news || [],
-            boothOverrides: publicOverrides(data.boothOverrides, PUBLIC_BOOTH_FIELDS),
-            packageOverrides: publicOverrides(data.packageOverrides, PUBLIC_PACKAGE_FIELDS),
-            settings: pick(data.settings, PUBLIC_SETTINGS_FIELDS),
-            currentPartners: data.currentPartners || [],
-          },
-        },
+        { success: true, data: await getPublicSiteData() },
         { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
       );
     }
+
+    const data = await getAdminData();
 
     if (scope === "stats") {
       const mergedBooths = boothsData.map((b) => {
@@ -431,7 +388,21 @@ async function handlePOST(req: Request) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
-    const data = await getAdminData();
+    // A public sign-up adds one record and needs nothing else from the database
+    let data: any = null;
+    if (action !== "add_registration") {
+      // These rewrite a whole list, so they start from the database itself. Everything else changes
+      // single records, and the stored copy is already current (every save marks it out of date).
+      const live = /news|sponsors|partners/.test(String(action));
+      data = await getAdminData({ fresh: true, live });
+      // Saving on top of fallback files could overwrite live data with old data
+      if (!data.fromDatabase) {
+        return NextResponse.json(
+          { success: false, message: "The database can't be read right now, so nothing was changed. Please try again later." },
+          { status: 503 }
+        );
+      }
+    }
 
     switch (action) {
       case "add_registration": {
@@ -491,11 +462,14 @@ async function handlePOST(req: Request) {
           registeredAt: new Date().toISOString(),
           ...attributionFields(req),
         };
-        data.registrations.unshift(newReg);
-        await Promise.all([
-          saveAdminData(data),
-          addFirebaseRegistration(newReg).catch(() => {}),
-        ]);
+        const saved = await addFirebaseRegistration(newReg);
+        if (!saved) {
+          return NextResponse.json(
+            { success: false, message: "We could not save your registration. Please try again in a few minutes." },
+            { status: 503 }
+          );
+        }
+        rememberRegistration(saved);
         return NextResponse.json({ success: true, message: "Registration created", data: newReg });
       }
 
@@ -506,8 +480,9 @@ async function handlePOST(req: Request) {
           reg.checkedIn = checkedIn !== undefined ? checkedIn : !reg.checkedIn;
           await Promise.all([
             saveAdminData(data),
-            toggleFirebaseCheckin(regId, reg.checkedIn).catch(() => {}),
+            toggleFirebaseCheckin(regId, reg.checkedIn, "Admin").catch(() => {}),
           ]);
+          rememberRegistration(reg);
           return NextResponse.json({ success: true, message: "Check-in updated", data: reg });
         }
         return NextResponse.json({ success: false, message: "Registration not found" }, { status: 404 });
@@ -528,6 +503,7 @@ async function handlePOST(req: Request) {
         const reg = data.registrations?.find((r: any) => r.id === regId);
         if (reg) {
           Object.assign(reg, { paymentStatus: "PAID", status: "Confirmed", paidAt: new Date().toISOString() });
+          rememberRegistration(reg);
           await saveAdminData(data);
         }
         return NextResponse.json({ success: true, message: "Payment verified. Entry pass emailed to the guest." });
@@ -538,7 +514,7 @@ async function handlePOST(req: Request) {
         data.registrations = data.registrations.filter((r: any) => r.id !== regId);
         await Promise.all([
           saveAdminData(data),
-          deleteFirebaseRegistration(regId).catch(() => {}),
+          deleteFirebaseRegistration(regId).then((ok) => ok && forgetRegistration(regId)),
         ]);
         return NextResponse.json({ success: true, message: "Registration deleted" });
       }

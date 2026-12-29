@@ -278,12 +278,13 @@ export default function DelegateRegistration() {
         registrationRole === "exhibitor" ? "exhibitor" : "visitor";
 
       try {
-        await fetch("/api/send-pass", {
+        const passRes = await fetch("/api/send-pass", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           // The server looks up the registration and emails the pass to its stored address
           body: JSON.stringify({ passId, role: resolvedRole }),
         });
+        if (!passRes.ok) throw new Error(`Pass email failed (${passRes.status})`);
       } catch (emailErr) {
         console.warn("Pass email failed", emailErr);
         setEmailError("We could not send your pass by email. Please contact us.");

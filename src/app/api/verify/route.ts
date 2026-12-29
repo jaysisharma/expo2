@@ -5,6 +5,7 @@ import { tooManyRequests } from "@/lib/rateLimit";
 import fs from "fs";
 import path from "path";
 import { getFirebaseRegistrationById, toggleFirebaseCheckin } from "@/lib/firebaseDb";
+import { findRegistrationByKey } from "@/lib/registrationCache";
 import { isPaidTicketOrder } from "@/lib/orders";
 import {
   decryptPassToken,
@@ -90,14 +91,24 @@ export async function GET(req: NextRequest) {
 
     // 2. A pass is only valid if its registration exists. Nothing is ever built from URL parameters.
     let attendee: any = null;
+    let lookupFailed = false;
     try {
-      attendee = await getFirebaseRegistrationById(id);
+      const match = await findRegistrationByKey(id);
+      // This page is public: only an exact pass ID may match, never an email or phone number
+      attendee = match && String(match.id).toLowerCase() === id.toLowerCase() ? match : null;
     } catch (err) {
+      lookupFailed = true;
       console.warn("[verify API] Firestore lookup failed:", err);
     }
     if (!attendee) {
       const localData = readLocalAdminData();
       attendee = localData?.registrations?.find((r: any) => r.id && r.id.toLowerCase() === id.toLowerCase()) || null;
+    }
+    if (!attendee && lookupFailed) {
+      return NextResponse.json(
+        { success: false, message: "Can't reach the database, so this pass could not be checked. Please try again." },
+        { status: 503 }
+      );
     }
     if (!attendee) {
       return NextResponse.json(
