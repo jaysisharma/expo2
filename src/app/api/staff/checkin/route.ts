@@ -1,49 +1,15 @@
 import { withActivityLog } from "@/lib/activityLog";
 import { NextRequest, NextResponse } from "next/server";
-import fs from "fs/promises";
-import path from "path";
 import {
-  getFirebaseRegistrations,
   toggleFirebaseCheckin,
 } from "@/lib/firebaseDb";
+import { findRegistrationByKey, getAllRegistrations, rememberRegistration } from "@/lib/registrationCache";
 import { getStaffOrAdminSession } from "@/lib/session";
 import { isPaidTicketOrder } from "@/lib/orders";
 
 export const dynamic = "force-dynamic";
 
-const ROOT_ADMIN_DATA_PATH = path.join(process.cwd(), "data", "adminData.json");
-const SRC_ADMIN_DATA_PATH = path.join(process.cwd(), "src", "data", "adminData.json");
-
-async function getAdminData() {
-  try {
-    const fbRegs = await getFirebaseRegistrations();
-    // Use Firebase whenever connection succeeds (null = error, [] = empty but valid)
-    if (fbRegs !== null) {
-      return { registrations: fbRegs };
-    }
-  } catch {}
-
-  try {
-    const raw = await fs.readFile(ROOT_ADMIN_DATA_PATH, "utf-8");
-    return JSON.parse(raw);
-  } catch {}
-
-  try {
-    const raw = await fs.readFile(SRC_ADMIN_DATA_PATH, "utf-8");
-    return JSON.parse(raw);
-  } catch {}
-
-  return { registrations: [] };
-}
-
-async function saveAdminData(data: any) {
-  try {
-    await fs.writeFile(ROOT_ADMIN_DATA_PATH, JSON.stringify(data, null, 2), "utf-8");
-  } catch {}
-  try {
-    await fs.writeFile(SRC_ADMIN_DATA_PATH, JSON.stringify(data, null, 2), "utf-8");
-  } catch {}
-}
+const DATABASE_DOWN = "Can't reach the database, so this pass could not be checked. This does NOT mean it is invalid. Try again, or send the guest to the registration desk.";
 
 async function getAuthorizedStaff(req: NextRequest) {
   return getStaffOrAdminSession(req);
@@ -104,8 +70,10 @@ export async function GET(req: NextRequest) {
   const q = searchParams.get("q")?.toLowerCase().trim() || "";
   const filter = searchParams.get("filter") || "all"; // all, checkedin, pending
 
-  const data = await getAdminData();
-  const registrations: any[] = data.registrations || [];
+  const registrations = await getAllRegistrations();
+  if (!registrations) {
+    return NextResponse.json({ success: false, message: "Can't reach the database right now." }, { status: 503 });
+  }
 
   const total = registrations.length;
   const checkedIn = registrations.filter((r) => r.checkedIn).length;
@@ -172,17 +140,14 @@ async function handlePOST(req: NextRequest) {
       );
     }
 
-    const data = await getAdminData();
-    const registrations: any[] = data.registrations || [];
-
-    // Find registration by ID (case-insensitive) or phone or email
-    const reg = registrations.find(
-      (r) =>
-        r.id?.toLowerCase() === passId.toLowerCase() ||
-        r.email?.toLowerCase() === passId.toLowerCase() ||
-        r.phone?.trim() === passId.trim() ||
-        (r.transactionId && r.transactionId.toLowerCase() === passId.toLowerCase())
-    );
+    // Searches every registration, not just the recent ones
+    let reg: any;
+    try {
+      reg = await findRegistrationByKey(passId);
+    } catch (err) {
+      console.error("Staff check-in lookup failed:", err);
+      return NextResponse.json({ success: false, message: DATABASE_DOWN }, { status: 503 });
+    }
 
     if (!reg) {
       return NextResponse.json(
@@ -229,10 +194,13 @@ async function handlePOST(req: NextRequest) {
     reg.checkedInAt = nowIso;
     reg.checkedInBy = `${staff.name} (${staff.gate || "Main Gate"})`;
 
-    await Promise.all([
-      saveAdminData(data),
-      toggleFirebaseCheckin(reg.id, true).catch(() => {}),
-    ]);
+    if (!(await toggleFirebaseCheckin(reg.id, true, reg.checkedInBy))) {
+      return NextResponse.json(
+        { success: false, message: "The check-in could not be saved. Please scan again." },
+        { status: 503 }
+      );
+    }
+    rememberRegistration(reg);
 
     return NextResponse.json({
       success: true,
@@ -260,10 +228,9 @@ async function handlePUT(req: NextRequest) {
 
   try {
     const { regId, checkedIn } = await req.json();
-    const data = await getAdminData();
-    const reg = (data.registrations || []).find((r: any) => r.id === regId);
+    const reg = typeof regId === "string" ? await findRegistrationByKey(regId) : null;
 
-    if (!reg) {
+    if (!reg || reg.id !== regId) {
       return NextResponse.json({ success: false, message: "Registration not found" }, { status: 404 });
     }
 
@@ -276,10 +243,10 @@ async function handlePUT(req: NextRequest) {
       delete reg.checkedInBy;
     }
 
-    await Promise.all([
-      saveAdminData(data),
-      toggleFirebaseCheckin(regId, checkedIn).catch(() => {}),
-    ]);
+    if (!(await toggleFirebaseCheckin(regId, checkedIn, staff.name))) {
+      return NextResponse.json({ success: false, message: "Update failed" }, { status: 503 });
+    }
+    rememberRegistration({ ...reg, checkedInAt: reg.checkedInAt ?? null, checkedInBy: reg.checkedInBy ?? null });
 
     return NextResponse.json({
       success: true,

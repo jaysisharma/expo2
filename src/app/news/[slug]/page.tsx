@@ -11,7 +11,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { NewsImage } from "@/components/news/NewsImage";
-import { getFirebaseNews } from "@/lib/firebaseDb";
+import { readContent } from "@/lib/dbCache";
 import { JsonLd } from "@/components/seo/StructuredData";
 import { SITE_URL } from "@/lib/site";
 
@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 async function getArticleBySlug(slug: string) {
   // 1. Try Firebase Firestore first (Database)
   try {
-    const fbNews = await getFirebaseNews();
+    const fbNews = (await readContent()).news;
     if (Array.isArray(fbNews)) {
       const found = fbNews.find((n: any) => n.slug === slug || n.id === slug);
       if (found) return found;
@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export async function generateStaticParams() {
   const slugs: { slug: string }[] = [];
   try {
-    const fbNews = await getFirebaseNews();
+    const fbNews = (await readContent()).news;
     if (Array.isArray(fbNews) && fbNews.length > 0) {
       fbNews.forEach((n: any) => {
         if (n.slug) slugs.push({ slug: n.slug });

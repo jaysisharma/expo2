@@ -55,7 +55,7 @@ export default function NewsPage() {
   const fetchNews = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch("/api/admin/data?t=" + Date.now(), { cache: "no-store" });
+      const res = await fetch("/api/public/site-data");
       const json = await res.json();
       const adminNews: NewsArticle[] =
         json.success && Array.isArray(json.data?.news) ? json.data.news : [];

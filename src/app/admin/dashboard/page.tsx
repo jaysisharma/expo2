@@ -117,10 +117,12 @@ export default function AdminDashboardPage() {
       .catch(() => setSheetConnected(null));
   }, [fetchDashboardData]);
 
-  // Auto-refresh every 20s
+  // Auto-refresh every 60s
   useEffect(() => {
     if (!autoRefresh) return;
-    const timer = setInterval(() => fetchDashboardData(false), 20000);
+    const timer = setInterval(() => {
+      if (!document.hidden) fetchDashboardData(false);
+    }, 60000);
     return () => clearInterval(timer);
   }, [autoRefresh, fetchDashboardData]);
 

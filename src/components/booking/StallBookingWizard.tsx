@@ -151,7 +151,7 @@ export default function StallBookingWizard() {
       try {
         const [res, adminRes] = await Promise.all([
           fetch(`/api/floor-plan/save?t=${Date.now()}`, { cache: "no-store" }),
-          fetch(`/api/admin/data?t=${Date.now()}`, { cache: "no-store" }).catch(() => null),
+          fetch("/api/public/site-data").catch(() => null),
         ]);
         const json = await res.json();
         if (json.success && json.data?.elements && Array.isArray(json.data.elements) && json.data.elements.length > 0) {

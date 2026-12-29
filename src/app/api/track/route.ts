@@ -70,6 +70,36 @@ export async function POST(req: NextRequest) {
   }
 }
 
+// The report covers thousands of records, so keep them and only fetch what is new
+const RECHECK_MS = 10 * 60_000;
+const RELOAD_MS = 12 * 60 * 60_000;
+let store: { since: string; fullAt: number; at: number; visits: any[]; crawlers: any[]; funnel: any[] } | null = null;
+
+function merge(old: any[], fresh: any[]) {
+  const byId = new Map(old.map((row) => [row.id, row]));
+  for (const row of fresh) byId.set(row.id, row);
+  return [...byId.values()].sort((a, b) => String(b.ts || b.date).localeCompare(String(a.ts || a.date)));
+}
+
+async function loadRows(since: string) {
+  const now = Date.now();
+  const usable = store && store.since <= since && now - store.fullAt < RELOAD_MS ? store : null;
+  if (usable && now - usable.at < RECHECK_MS) return usable;
+
+  const from = usable ? new Date(usable.at - RECHECK_MS).toISOString() : since;
+  const [visits, crawlers, funnel] = await Promise.all([
+    getFirebaseTrafficVisits(from),
+    getFirebaseCrawlerStats(from.slice(0, 10)),
+    getFirebaseFunnelEvents(from),
+  ]);
+  if (visits === null || crawlers === null || funnel === null) return usable;
+
+  store = usable
+    ? { ...usable, at: now, visits: merge(usable.visits, visits), crawlers: merge(usable.crawlers, crawlers), funnel: merge(usable.funnel, funnel) }
+    : { since, fullAt: now, at: now, visits, crawlers, funnel };
+  return store;
+}
+
 // GET: admin-only list of visits for the last N days
 export async function GET(req: NextRequest) {
   if (!(await getAdminSession(req))) {
@@ -77,15 +107,16 @@ export async function GET(req: NextRequest) {
   }
 
   const days = Math.min(Math.max(Number(req.nextUrl.searchParams.get("days")) || 30, 1), 365);
-  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-  const [visits, crawlers, funnel] = await Promise.all([
-    getFirebaseTrafficVisits(since),
-    getFirebaseCrawlerStats(since.slice(0, 10)),
-    getFirebaseFunnelEvents(since),
-  ]);
+  const since = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - days * 24 * 60 * 60 * 1000).toISOString();
+  const rows = await loadRows(since);
 
   return NextResponse.json(
-    { success: visits !== null, visits: visits || [], crawlers: crawlers || [], funnel: funnel || [] },
+    {
+      success: rows !== null,
+      visits: rows?.visits.filter((v) => v.ts >= since) ?? [],
+      crawlers: rows?.crawlers.filter((c) => c.date >= since.slice(0, 10)) ?? [],
+      funnel: rows?.funnel.filter((f) => f.ts >= since) ?? [],
+    },
     { headers: { "Cache-Control": "no-store" } }
   );
 }

@@ -19,6 +19,7 @@ import {
 } from "./firestoreServer";
 import { effectiveStallStatus, isStatusTaken } from "./stallAvailability";
 import { newId } from "@/lib/ids";
+import { changed, TAGS } from "@/lib/cacheTags";
 
 // Collection Names
 export const COLLECTIONS = {
@@ -95,10 +96,17 @@ export async function updateFirebaseRegistration(regId: string, patch: Record<st
   }
 }
 
-export async function toggleFirebaseCheckin(regId: string, checkedIn: boolean) {
+export async function toggleFirebaseCheckin(regId: string, checkedIn: boolean, checkedInBy?: string) {
   try {
     const ref = doc(db, COLLECTIONS.REGISTRATIONS, regId);
-    await updateDoc(ref, { checkedIn, updatedAt: new Date().toISOString() });
+    const now = new Date().toISOString();
+    await updateDoc(ref, {
+      checkedIn,
+      // Who admitted the guest and when; cleared again if the check-in is undone
+      checkedInAt: checkedIn ? now : null,
+      ...(checkedIn ? (checkedInBy ? { checkedInBy } : {}) : { checkedInBy: null }),
+      updatedAt: now,
+    });
     return true;
   } catch (error) {
     console.warn("Firestore toggleCheckin error:", error);
@@ -110,6 +118,7 @@ export async function deleteFirebaseRegistration(regId: string) {
   try {
     const ref = doc(db, COLLECTIONS.REGISTRATIONS, regId);
     await deleteDoc(ref);
+    changed(TAGS.registrationRemoved);
     return true;
   } catch (error) {
     console.warn("Firestore deleteRegistration error:", error);
@@ -157,6 +166,7 @@ export async function setFirebaseBoothOverride(
       updatedAt: new Date().toISOString(),
     };
     await setDoc(ref, payload, { merge: true });
+    changed(TAGS.content);
     return payload;
   } catch {
     return null;
@@ -167,6 +177,7 @@ export async function deleteFirebaseBoothOverride(boothNumber: string): Promise<
   try {
     const ref = doc(db, COLLECTIONS.BOOTHS, boothNumber);
     await deleteDoc(ref);
+    changed(TAGS.content);
     return true;
   } catch (error) {
     console.warn("Firestore deleteBoothOverride error:", error);
@@ -199,6 +210,7 @@ export async function clearAllFirebaseBoothOverrides(): Promise<boolean> {
         })
       );
     }
+    changed(TAGS.content);
     return true;
   } catch (error) {
     console.warn("Firestore clearAllFirebaseBoothOverrides error:", error);
@@ -234,6 +246,7 @@ export async function setFirebaseSponsorshipHold(packageId: string, holdData: an
       },
       { merge: true }
     );
+    changed(TAGS.content);
     return true;
   } catch (error) {
     console.warn("Firestore setFirebaseSponsorshipHold error:", error);
@@ -267,6 +280,7 @@ export async function addFirebaseInquiry(inquiryData: any) {
       submittedAt: new Date().toISOString(),
     };
     await setDoc(ref, payload);
+    changed(TAGS.office);
     return payload;
   } catch {
     return null;
@@ -277,6 +291,7 @@ export async function updateFirebaseInquiryStatus(inquiryId: string, status: str
   try {
     const ref = doc(db, COLLECTIONS.INQUIRIES, inquiryId);
     await updateDoc(ref, { status, updatedAt: new Date().toISOString() });
+    changed(TAGS.office);
     return true;
   } catch {
     return false;
@@ -287,6 +302,7 @@ export async function deleteFirebaseInquiry(inquiryId: string) {
   try {
     const ref = doc(db, COLLECTIONS.INQUIRIES, inquiryId);
     await deleteDoc(ref);
+    changed(TAGS.office);
     return true;
   } catch {
     return false;
@@ -315,6 +331,7 @@ export async function updateFirebaseSettings(settingsData: any) {
       updatedAt: new Date().toISOString(),
     };
     await setDoc(ref, payload, { merge: true });
+    changed(TAGS.content);
     return payload;
   } catch {
     return null;
@@ -497,6 +514,7 @@ export async function saveFirebaseNews(articles: any[]): Promise<boolean> {
       articles,
       updatedAt: new Date().toISOString(),
     });
+    changed(TAGS.content);
     return true;
   } catch (error) {
     console.warn("Firestore saveFirebaseNews error:", error);
@@ -527,6 +545,7 @@ export async function saveFirebaseCurrentPartners(partners: any[]): Promise<bool
       partners,
       updatedAt: new Date().toISOString(),
     });
+    changed(TAGS.content);
     return true;
   } catch (error) {
     console.warn("Firestore saveFirebaseCurrentPartners error:", error);
@@ -726,6 +745,7 @@ export async function recordFirebaseShortLinkClick(link: ShortLink): Promise<voi
 export async function saveFirebaseStallBooking(booking: Record<string, any>): Promise<boolean> {
   try {
     await setDoc(doc(db, COLLECTIONS.STALL_BOOKINGS, booking.id), { ...booking, updatedAt: new Date().toISOString() }, { merge: true });
+    changed(TAGS.office);
     return true;
   } catch (error) {
     console.warn("Firestore saveStallBooking error:", error);
@@ -772,7 +792,7 @@ export async function claimFirebaseBooths(
   const alreadyTaken = new Set(knownTaken.map((s) => s.toLowerCase()));
 
   try {
-    return await runTransaction(async (tx) => {
+    const claimed = await runTransaction(async (tx) => {
       const refs = stallNumbers.map((num) => doc(db, COLLECTIONS.BOOTHS, num));
       const snaps = await Promise.all(refs.map((r) => tx.get(r)));
       const taken = stallNumbers.filter((num, i) => {
@@ -784,6 +804,8 @@ export async function claimFirebaseBooths(
       refs.forEach((r, i) => tx.set(r, { ...payload, boothNumber: stallNumbers[i], updatedAt: now }, { merge: true }));
       return { ok: true as const, atomic: true };
     });
+    if (claimed.ok) changed(TAGS.content);
+    return claimed;
   } catch (error) {
     // Firestore unreachable or transactions not permitted: fall back to a plain check-then-write
     console.warn("Firestore claimBooths transaction failed, using non-atomic fallback:", error);

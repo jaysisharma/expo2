@@ -27,7 +27,7 @@ export function LatestNewsSection() {
     let isMounted = true;
     async function loadNews() {
       try {
-        const res = await fetch('/api/admin/data?t=' + Date.now(), { cache: 'no-store' });
+        const res = await fetch('/api/public/site-data');
         const json = await res.json();
         const rawArticles =
           json.success && Array.isArray(json.data?.news) ? json.data.news : [];
