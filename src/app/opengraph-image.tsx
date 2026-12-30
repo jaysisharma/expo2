@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 // Default share preview for Facebook, WhatsApp, LinkedIn, X… (pages can override it)
-export const alt = "Himalayan Green Energy Expo 2027 — 17–19 January 2027, Bhrikutimandap, Kathmandu";
+export const alt = "MAW presents Himalayan Green Energy Expo 2027 — 17–19 January 2027, Bhrikutimandap, Kathmandu";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -25,6 +25,7 @@ export default function OpengraphImage() {
           5th Edition · South Asia&apos;s Clean Energy Expo
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", fontSize: 36, fontWeight: 700, marginBottom: 12 }}>MAW presents</div>
           <div style={{ fontSize: 84, fontWeight: 800, lineHeight: 1.05 }}>Himalayan Green</div>
           <div style={{ fontSize: 84, fontWeight: 800, lineHeight: 1.05 }}>Energy Expo 2027</div>
         </div>

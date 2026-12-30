@@ -219,6 +219,22 @@ export function Hero() {
           <div className="w-full max-w-2xl text-left space-y-4 sm:space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Main Headline */}
             <div className="space-y-2">
+              {/* Presenting partner */}
+              <div className="flex flex-wrap items-center gap-3 pb-1 sm:pb-2">
+                <div className="rounded-xl bg-white px-3 py-2 shadow-[0_8px_20px_rgba(0,0,0,0.4)]">
+                  <Image
+                    src="/images/maw-logo.jpg"
+                    alt="MAW"
+                    width={1000}
+                    height={274}
+                    priority
+                    className="h-auto w-[150px] sm:w-[200px]"
+                  />
+                </div>
+                <p className="text-sm sm:text-lg font-bold text-white font-inter-tight tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+                  presents
+                </p>
+              </div>
               <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold font-inter-tight text-white tracking-tight leading-[1.08] drop-shadow-[0_10px_25px_rgba(0,0,0,0.85)]">
                 HIMALAYAN <br />
                 <span className="text-[#00E599] drop-shadow-[0_0_35px_rgba(0,229,153,0.4)]">GREEN ENERGY EXPO 2027</span> <br />

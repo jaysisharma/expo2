@@ -55,6 +55,7 @@ export function EventStructuredData() {
             },
           },
           organizer: organizers,
+          sponsor: { "@type": "Organization", name: "MAW" },
           offers: {
             "@type": "Offer",
             name: "Trade Visitor Registration",
