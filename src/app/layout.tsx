@@ -15,11 +15,13 @@ const interTight = Inter_Tight({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Himalayan Green Energy Expo 2027 — 5th Edition',
-  description: "South Asia's apex clean energy convergence. 17–19 January 2027, Kathmandu, Nepal.",
+  title: 'MAW presents Himalayan Green Energy Expo 2027 — 5th Edition',
+  description: "MAW presents South Asia's apex clean energy convergence. 17–19 January 2027, Kathmandu, Nepal.",
   keywords: [
     'Himalayan Green Energy Expo',
     'HIGEX 2027',
+    'MAW',
+    'MAW presents Himalayan Green Energy Expo',
     'Nepal energy expo',
     'hydropower exhibition',
     'renewable energy Nepal',
@@ -30,14 +32,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,
-    title: 'Himalayan Green Energy Expo 2027 — 5th Edition',
+    title: 'MAW presents Himalayan Green Energy Expo 2027 — 5th Edition',
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     locale: 'en_US',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Himalayan Green Energy Expo 2027',
+    title: 'MAW presents Himalayan Green Energy Expo 2027',
     description: SITE_DESCRIPTION,
   },
   robots: { index: true, follow: true },

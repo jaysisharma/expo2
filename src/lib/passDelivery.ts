@@ -366,7 +366,7 @@ function buildEmailHtml(opts: {
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Your Official Entry Pass — Himalayan Green Energy Expo 2027</title>
+  <title>Your Official Entry Pass — MAW presents Himalayan Green Energy Expo 2027</title>
 </head>
 <body style="margin:0;padding:0;background-color:#f4f6f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#1e293b;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f6f8;padding:36px 12px;">
@@ -377,6 +377,10 @@ function buildEmailHtml(opts: {
           <!-- Minimal Brand Header -->
           <tr>
             <td style="background-color:#04281E;padding:28px 32px;text-align:center;">
+              <div style="display:inline-block;background-color:#ffffff;border-radius:10px;padding:8px 12px;">
+                <img src="${new URL(qrTargetUrl).origin}/images/maw-logo.jpg" alt="MAW" width="150" style="display:block;width:150px;height:auto;border:0;"/>
+              </div>
+              <div style="margin:8px 0;font-size:13px;font-weight:700;color:#ffffff;">presents</div>
               <div style="font-size:11px;font-weight:700;color:#10b981;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;">
                 Himalayan Green Energy Expo 2027
               </div>
@@ -396,7 +400,7 @@ function buildEmailHtml(opts: {
                 Dear <strong>${escapeXml(name)}</strong>,
               </p>
               <p style="margin:0;font-size:14px;color:#475569;line-height:1.6;">
-                Your registration for the <strong>Himalayan Green Energy Expo 2027</strong> is confirmed. Below is your official digital entry pass and rapid gate admission QR code.
+                Your registration for the <strong>MAW presents Himalayan Green Energy Expo 2027</strong> is confirmed. Below is your official digital entry pass and rapid gate admission QR code.
               </p>
             </td>
           </tr>
@@ -601,7 +605,7 @@ export async function deliverPass(registration: any, appUrlInput?: string): Prom
     const fromEmail = process.env.SMTP_USER;
 
     const textFallback = `
-Official Entry Pass — Himalayan Green Energy Expo 2027
+Official Entry Pass — MAW presents Himalayan Green Energy Expo 2027
 17–19 January 2027 · BHRIKUTIMANDAP, KATHMANDU, NEPAL
 
 Dear ${name},
@@ -627,7 +631,7 @@ Inquiries: info@eventsolutionnepal.com.np
     await transporter.sendMail({
       from: `"${fromName}" <${fromEmail}>`,
       to: email,
-      subject: "Your Official Entry Pass | Himalayan Green Energy Expo 2027",
+      subject: "Your Official Entry Pass | MAW presents Himalayan Green Energy Expo 2027",
       text: textFallback,
       html,
       attachments: [

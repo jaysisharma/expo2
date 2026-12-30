@@ -51,6 +51,21 @@ export function Footer() {
 
             <div className="pt-2">
               <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 block mb-2">
+                Presented by
+              </span>
+              <div className="bg-white rounded-lg px-3 py-1.5 inline-block">
+                <Image
+                  src="/images/maw-logo.jpg"
+                  alt="MAW"
+                  width={1000}
+                  height={274}
+                  className="h-auto w-[140px]"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 block mb-2">
                 Jointly Organized by
               </span>
               <div className="flex items-center gap-3">
