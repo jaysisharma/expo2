@@ -78,7 +78,7 @@ export function WhyParticipateSection({ className = '' }: { className?: string }
               </p>
 
               <p className="mt-3 text-sm sm:text-[15px] text-slate-600 leading-relaxed font-normal">
-                HIGEX 2027 brings together industry leaders, investors, policymakers, technology providers, developers and energy professionals around Nepal’s evolving clean-energy landscape.
+                MAW presents HIGEX 2027 brings together industry leaders, investors, policymakers, technology providers, developers and energy professionals around Nepal’s evolving clean-energy landscape.
               </p>
 
               {/* Verified Proposal Headline Stats */}

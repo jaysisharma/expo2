@@ -24,7 +24,7 @@ type AdminAccount = { pass: string; name: string; role: AdminRole; org: string }
 // Built-in accounts. They only work when ADMIN_PASSWORD is set in the environment —
 // there is deliberately no default password.
 const BUILT_IN_ACCOUNTS: Record<string, Omit<AdminAccount, "pass">> = {
-  "admin@hydroexpo.org.np": { name: "HIGEX Admin", role: "Super Admin", org: "MAW presents Himalayan Green Energy Expo (HIGEX)" },
+  "admin@hydroexpo.org.np": { name: "MAW presents HIGEX Admin", role: "Super Admin", org: "MAW presents Himalayan Green Energy Expo (MAW presents HIGEX)" },
   "admin@ippan.org.np": { name: "IPPAN Executive Secretary", role: "Super Admin", org: "IPPAN Clean Energy Association" },
   "admin@eventsolution.com.np": { name: "Event Solution Manager", role: "Event Organizer", org: "Event Solution Pvt. Ltd." },
   admin: { name: "Super Administrator", role: "Super Admin", org: "MAW presents Himalayan Green Energy Expo Team" },

@@ -317,7 +317,7 @@ export default function DelegateRegistration() {
               Registration Confirmed!
             </h2>
             <p className="text-sm font-medium text-slate-600 max-w-sm mx-auto">
-              Thank you for registering for HIGEX 2027.
+              Thank you for registering for MAW presents HIGEX 2027.
             </p>
             <div className="pt-2">
               <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">

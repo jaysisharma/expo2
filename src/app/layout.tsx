@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description: "MAW presents South Asia's apex clean energy convergence. 17–19 January 2027, Kathmandu, Nepal.",
   keywords: [
     'MAW presents Himalayan Green Energy Expo',
-    'HIGEX 2027',
+    'MAW presents HIGEX 2027',
     'MAW',
     'MAW presents Himalayan Green Energy Expo',
     'Nepal energy expo',

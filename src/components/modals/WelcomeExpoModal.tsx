@@ -63,7 +63,7 @@ export default function WelcomeExpoModal() {
             className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
           />
 
-          {/* Poster popup */}
+          {/* Poster popups */}
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -79,7 +79,7 @@ export default function WelcomeExpoModal() {
               <X className="w-5 h-5" />
             </button>
 
-            <div className="flex justify-center">
+            <div className="flex flex-col sm:flex-row items-center sm:items-end justify-center gap-3 sm:gap-4">
               <Link
                 href="/ev-rally"
                 onClick={handleClose}
@@ -99,8 +99,20 @@ export default function WelcomeExpoModal() {
                   width={1080}
                   height={1527}
                   priority
-                  sizes="(max-width: 640px) 90vw, 408px"
-                  className="h-[min(calc(100dvh-9rem),36rem,calc((100vw-2rem)*1.414))] w-auto aspect-[1080/1527]"
+                  sizes="(max-width: 640px) 227px, 306px"
+                  className="h-[min(calc((100dvh-8.5rem)/2),20rem)] sm:h-[min(60dvh,27rem,calc((100vw-3.5rem)/1.52))] w-auto aspect-[1080/1527]"
+                />
+              </Link>
+
+              <Link href="/book-stall" onClick={handleClose} className="block shrink-0">
+                <Image
+                  src="/popup-expo-2027.jpg"
+                  alt="MAW presents Himalayan Green Energy Expo 2027, 17-19 January 2027, Bhrikutimandap, Kathmandu, with country partners and sponsors."
+                  width={1080}
+                  height={1528}
+                  priority
+                  sizes="(max-width: 640px) 227px, 306px"
+                  className="h-[min(calc((100dvh-8.5rem)/2),20rem)] sm:h-[min(60dvh,27rem,calc((100vw-3.5rem)/1.52))] w-auto aspect-[1080/1528] rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
                 />
               </Link>
             </div>

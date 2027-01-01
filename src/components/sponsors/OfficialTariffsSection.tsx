@@ -128,7 +128,7 @@ export default function OfficialTariffsSection() {
                   <span>72h Free Hold ⏱</span>
                 </Link>
                 <Link
-                  href="/contact?subject=Title%20Sponsorship%20Inquiry%20HGEE2027"
+                  href="/contact?subject=Title%20Sponsorship%20Inquiry%20MAW%20presents%20HGEE2027"
                   className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-mono text-xs font-semibold transition-colors"
                 >
                   Direct Inquiry

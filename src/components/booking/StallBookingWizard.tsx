@@ -2018,7 +2018,7 @@ export default function StallBookingWizard() {
               className="w-4 h-4 text-[#218A59] rounded border-slate-300 focus:ring-[#218A59] cursor-pointer"
             />
             <label htmlFor="terms-check" className="text-xs text-slate-700 cursor-pointer select-none">
-              I agree to the HIGEX 2027 Exhibition Regulations and booking terms.
+              I agree to MAW presents HIGEX 2027 Exhibition Regulations and booking terms.
             </label>
           </div>
         </div>

@@ -76,14 +76,14 @@ function StaffLoginForm() {
             <div className="relative w-8 h-8 shrink-0">
               <Image
                 src="/images/logo.webp"
-                alt="HIGEX Logo"
+                alt="MAW presents HIGEX Logo"
                 fill
                 className="object-contain"
                 priority
               />
             </div>
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              HIGEX Gate Check-In
+              MAW presents HIGEX Gate Check-In
             </h1>
           </div>
           <p className="text-xs text-slate-500 font-medium">
@@ -239,7 +239,7 @@ function StaffLoginForm() {
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
               <span>Offline Safe &amp; Real-Time</span>
             </span>
-            <span className="font-mono text-slate-400">HIGEX 2027</span>
+            <span className="font-mono text-slate-400">MAW presents HIGEX 2027</span>
           </div>
         </div>
       </div>

@@ -251,8 +251,8 @@ export default function AdminSidebar({
             }`}
           >
             {(() => {
-              const rawName = user?.name || "HIGEX Admin";
-              const displayName = rawName === "IPPAN Expo Admin" ? "HIGEX Admin" : rawName;
+              const rawName = user?.name || "MAW presents HIGEX Admin";
+              const displayName = rawName === "IPPAN Expo Admin" ? "MAW presents HIGEX Admin" : rawName;
               return (
                 <div className="flex items-center gap-2.5 truncate">
                   <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#5B9F35] to-[#218A59] text-white text-xs font-bold font-display flex items-center justify-center shrink-0 shadow-xs">

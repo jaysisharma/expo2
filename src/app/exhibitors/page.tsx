@@ -29,7 +29,7 @@ export default function ExhibitorsPage() {
               EXHIBITOR DIRECTORY
             </div>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white max-w-4xl">
-              Explore the HIGEX 2027 Exhibitor Ecosystem
+              Explore MAW presents HIGEX 2027 Exhibitor Ecosystem
             </h1>
             <p className="mt-3 text-sm sm:text-base text-emerald-100/80 max-w-3xl leading-relaxed">
               Discover 100+ expected exhibitors across hydropower, renewable energy, power &amp; electricals, investment &amp; finance, transmission &amp; distribution, engineering &amp; construction, digital &amp; smart energy, government &amp; institutions, and knowledge &amp; innovation
