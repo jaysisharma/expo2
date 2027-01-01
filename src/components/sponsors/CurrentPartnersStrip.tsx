@@ -73,7 +73,7 @@ export function CurrentPartnersStrip() {
                 <div className="w-12 h-0.5 bg-[#007A5E]/40 rounded-full" />
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                Supporting HIGEX 2027, the 5th Edition
+                Supporting MAW presents HIGEX 2027, the 5th Edition
               </h2>
             </div>
 

@@ -30,10 +30,10 @@ function envSecret(name: string) {
 }
 
 const DEFAULT_STAFF_ACCOUNTS: Record<string, { passEnv: string; name: string; role: string; gate: string }> = {
-  "staff@hydroexpo.org.np": { passEnv: "STAFF_PASSWORD", name: "HIGEX Gate Marshall", role: "Check-in Staff", gate: "Main Gate (Hall A)" },
+  "staff@hydroexpo.org.np": { passEnv: "STAFF_PASSWORD", name: "MAW presents HIGEX Gate Marshall", role: "Check-in Staff", gate: "Main Gate (Hall A)" },
   staff: { passEnv: "STAFF_PASSWORD", name: "Expo Check-in Staff", role: "Check-in Staff", gate: "Registration Desk 1" },
   admin: { passEnv: "ADMIN_PASSWORD", name: "Expo Administrator", role: "Super Admin", gate: "Executive Desk" },
-  "admin@hydroexpo.org.np": { passEnv: "ADMIN_PASSWORD", name: "HIGEX Admin", role: "Super Admin", gate: "Executive Desk" },
+  "admin@hydroexpo.org.np": { passEnv: "ADMIN_PASSWORD", name: "MAW presents HIGEX Admin", role: "Super Admin", gate: "Executive Desk" },
 };
 
 // GET: Check active staff session (an admin session also grants staff access)

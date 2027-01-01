@@ -105,7 +105,7 @@ export function ConferenceThemesSection() {
               </h2>
 
               <p className="text-sm sm:text-[15px] leading-relaxed text-slate-600 font-normal">
-                HIGEX 2027 brings together the technologies, projects and solutions driving Nepal&apos;s transition toward an integrated clean-energy ecosystem.
+                MAW presents HIGEX 2027 brings together the technologies, projects and solutions driving Nepal&apos;s transition toward an integrated clean-energy ecosystem.
               </p>
             </div>
 

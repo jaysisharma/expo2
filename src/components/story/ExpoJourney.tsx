@@ -272,7 +272,7 @@ export function ExpoJourney() {
 
                 {/* Subtitle / Paragraph */}
                 <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                  Under the theme &quot;<strong className="text-white font-semibold">Resilient Energy, Prosperous Nepal,</strong>&quot; HIGEX 2027 expands into an Integrated Green Energy Marketplace, bringing together hydropower, renewable energy, green technologies, investment, innovation and sustainable infrastructure, with climate-resilient energy development at its centre.
+                  Under the theme &quot;<strong className="text-white font-semibold">Resilient Energy, Prosperous Nepal,</strong>&quot; MAW presents HIGEX 2027 expands into an Integrated Green Energy Marketplace, bringing together hydropower, renewable energy, green technologies, investment, innovation and sustainable infrastructure, with climate-resilient energy development at its centre.
                 </p>
 
                 {/* Confirmed Date & Venue Cards */}
@@ -314,7 +314,7 @@ export function ExpoJourney() {
                     href="/register"
                     className="group inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#12B981] hover:bg-[#0ea372] text-[#051D2C] text-xs font-bold tracking-wider uppercase shadow-lg shadow-[#12B981]/25 transition-all duration-200"
                   >
-                    <span>REGISTER FOR HIGEX 2027</span>
+                    <span>REGISTER FOR MAW presents HIGEX 2027</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </Link>
 

@@ -32,7 +32,7 @@ const AdminAuthContext = createContext<AdminAuthContextType>({
 });
 
 export const DEFAULT_ADMIN: AdminUser = {
-  name: "HIGEX Admin",
+  name: "MAW presents HIGEX Admin",
   email: "admin@hydroexpo.org.np",
   role: "Super Admin",
   avatar: "/images/logo.webp",
@@ -54,7 +54,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
           const parsed = JSON.parse(stored);
           if (parsed && parsed.email) {
             if (parsed.name === "IPPAN Expo Admin") {
-              parsed.name = "HIGEX Admin";
+              parsed.name = "MAW presents HIGEX Admin";
               localStorage.setItem("hhe_admin_session", JSON.stringify(parsed));
             }
             setUser(parsed);

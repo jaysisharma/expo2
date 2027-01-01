@@ -122,7 +122,7 @@ export function WhoWillYouMeetSection() {
 
                 {/* Description */}
                 <p className="mt-4 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md font-normal">
-                  HIGEX 2027 brings together industry leaders, investors, policymakers, technology providers, developers and energy professionals to explore opportunities across Nepal’s evolving clean-energy landscape.
+                  MAW presents HIGEX 2027 brings together industry leaders, investors, policymakers, technology providers, developers and energy professionals to explore opportunities across Nepal’s evolving clean-energy landscape.
                 </p>
 
 
@@ -148,7 +148,7 @@ export function WhoWillYouMeetSection() {
               <div className="relative w-full h-56 sm:h-72 lg:h-84 overflow-hidden group">
                 <Image
                   src="/images/higex_brush_hall.webp"
-                  alt="HIGEX 2027 Clean Energy Trade Exhibition Hall with Brush Stroke Edge"
+                  alt="MAW presents HIGEX 2027 Clean Energy Trade Exhibition Hall with Brush Stroke Edge"
                   fill
                   className="object-cover object-right group-hover:scale-105 transition-transform duration-700"
                   sizes="(max-width: 1024px) 100vw, 60vw"
