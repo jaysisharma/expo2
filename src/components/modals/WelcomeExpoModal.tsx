@@ -94,13 +94,13 @@ export default function WelcomeExpoModal() {
                   </p>
                 </div>
                 <Image
-                  src="/popup-ev-rally.jpg"
-                  alt="Green Drive Carnival — World Heritage to Hydro Heritage EV Rally, sub event of MAW presents Himalayan Green Energy Expo. Poush 25, 2083 | Jan 9, 2027, Saturday. Registration mandatory by January 5, 2027 to participate. Scan or click for EV registration."
-                  width={960}
-                  height={1600}
+                  src="/popup-ev-rally-2027.jpg"
+                  alt="Green Drive Carnival — World Heritage to Hydro Heritage EV Rally, sub event of MAW presents Himalayan Green Energy Expo. Poush 25, 2083 | Jan 9, 2027, Saturday. Free registration, mandatory by January 5, 2027 to participate. Scan or click for EV registration."
+                  width={1080}
+                  height={1527}
                   priority
-                  sizes="(max-width: 640px) 186px, 270px"
-                  className="h-[min(calc((100dvh-8.5rem)/2),20rem)] sm:h-[min(60dvh,27rem,calc((100vw-3.5rem)/1.4))] w-auto aspect-[3/5]"
+                  sizes="(max-width: 640px) 227px, 306px"
+                  className="h-[min(calc((100dvh-8.5rem)/2),20rem)] sm:h-[min(60dvh,27rem,calc((100vw-3.5rem)/1.51))] w-auto aspect-[1080/1527]"
                 />
               </Link>
 
@@ -112,7 +112,7 @@ export default function WelcomeExpoModal() {
                   height={1350}
                   priority
                   sizes="(max-width: 640px) 248px, 346px"
-                  className="h-[min(calc((100dvh-8.5rem)/2),20rem)] sm:h-[min(60dvh,27rem,calc((100vw-3.5rem)/1.4))] w-auto aspect-[4/5] rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
+                  className="h-[min(calc((100dvh-8.5rem)/2),20rem)] sm:h-[min(60dvh,27rem,calc((100vw-3.5rem)/1.51))] w-auto aspect-[4/5] rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
                 />
               </Link>
             </div>
