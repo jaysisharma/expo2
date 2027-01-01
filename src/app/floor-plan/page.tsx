@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Layers, Building } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Interactive Floor Plan & Booth Map | Himalayan Green Energy Expo 2027",
+  title: "Interactive Floor Plan & Booth Map | MAW presents Himalayan Green Energy Expo 2027",
   description:
     "Explore real-time booth availability across the Bhrikutimandap Exhibition Halls. Select and reserve your exhibition space.",
 };

@@ -5,9 +5,9 @@ import Link from "next/link";
 import { Sparkles, Camera, Film, ArrowDownRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Archival Exhibition Gallery | Himalayan Green Energy Expo 2027",
+  title: "Archival Exhibition Gallery | MAW presents Himalayan Green Energy Expo 2027",
   description:
-    "Explore authentic high-resolution photographs and official video archives from the Himalayan Green Energy Expo.",
+    "Explore authentic high-resolution photographs and official video archives from MAW presents Himalayan Green Energy Expo.",
 };
 
 export default function GalleryPage() {

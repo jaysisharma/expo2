@@ -3,9 +3,9 @@ import Link from "next/link";
 import { UserPlus } from "lucide-react";
 
 export const metadata = {
-  title: "Visit Green Energy Expo Nepal 2026 | Visitor & Delegate Guide",
+  title: "Visit MAW presents Himalayan Green Energy Expo Nepal 2027 | Visitor & Delegate Guide",
   description:
-    "Everything you need to plan your visit to Himalayan Green Energy Expo 2026 in Kathmandu—trade visitor passes, conference delegate privileges, visa on arrival, and partner hotel discounts.",
+    "Everything you need to plan your visit to MAW presents Himalayan Green Energy Expo 2027 in Kathmandu—trade visitor passes, conference delegate privileges, visa on arrival, and partner hotel discounts.",
 };
 
 export default function VisitPage() {

@@ -322,7 +322,7 @@ export default function AdminInquiriesPage() {
                 </div>
 
                 <a
-                  href={`mailto:${inq.email}?subject=Re: ${encodeURIComponent(inq.subject)} - Himalayan Green Energy Expo Nepal`}
+                  href={`mailto:${inq.email}?subject=Re: ${encodeURIComponent(inq.subject)} - MAW presents Himalayan Green Energy Expo Nepal`}
                   className="flex items-center gap-1 text-[#234679] hover:text-[#193256] font-bold"
                 >
                   <Reply className="w-3.5 h-3.5" />

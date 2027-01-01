@@ -28,7 +28,7 @@ export interface SpaceDetail {
 }
 
 export const EXPO_EVENT_META = {
-  title: "HIMALAYAN GREEN ENERGY EXPO 2027",
+  title: "MAW PRESENTS HIMALAYAN GREEN ENERGY EXPO 2027",
   theme: "Resilient Energy, Prosperous Nepal",
   datesEnglish: "17th–19th Jan, 2027",
   datesNepali: "3rd–5th Magh, 2083",

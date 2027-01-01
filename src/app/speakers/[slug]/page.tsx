@@ -9,9 +9,9 @@ import { ArrowLeft, ArrowRight, Building, Globe, Sparkles, Clock, MapPin } from 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const speaker = speakersData.find((s) => s.slug === slug);
-  if (!speaker) return { title: "Speakers | Himalayan Green Energy Expo 2027" };
+  if (!speaker) return { title: "Speakers | MAW presents Himalayan Green Energy Expo 2027" };
   return {
-    title: `${speaker.name} | Speakers | Himalayan Green Energy Expo 2027`,
+    title: `${speaker.name} | Speakers | MAW presents Himalayan Green Energy Expo 2027`,
     description: `${speaker.title}, ${speaker.organization}. ${speaker.bio}`.slice(0, 160),
   };
 }

@@ -57,10 +57,10 @@ async function getArticleBySlug(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const article = await getArticleBySlug(slug);
-  if (!article) return { title: "News | Himalayan Green Energy Expo 2027" };
+  if (!article) return { title: "News | MAW presents Himalayan Green Energy Expo 2027" };
   const description = String(article.summary || article.content || "").replace(/<[^>]+>/g, "").slice(0, 160);
   return {
-    title: `${article.title} | Himalayan Green Energy Expo 2027`,
+    title: `${article.title} | MAW presents Himalayan Green Energy Expo 2027`,
     description,
     openGraph: { title: article.title, description, type: "article" },
   };
@@ -121,10 +121,10 @@ export default async function SingleNewsPage({ params }: { params: Promise<{ slu
             : [`${SITE_URL}/opengraph-image`],
           ...(isNaN(published.getTime()) ? {} : { datePublished: published.toISOString() }),
           ...(isNaN(modified.getTime()) ? {} : { dateModified: modified.toISOString() }),
-          author: { "@type": "Organization", name: article.sourceName || "Himalayan Green Energy Expo" },
+          author: { "@type": "Organization", name: article.sourceName || "MAW presents Himalayan Green Energy Expo" },
           publisher: {
             "@type": "Organization",
-            name: "Himalayan Green Energy Expo",
+            name: "MAW presents Himalayan Green Energy Expo",
             logo: { "@type": "ImageObject", url: `${SITE_URL}/images/logo.webp` },
           },
           ...(article.sourceUrl ? { isBasedOn: article.sourceUrl } : {}),

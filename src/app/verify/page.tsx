@@ -155,7 +155,7 @@ function VerifyContent() {
   const handleSaveContact = () => {
     if (!attendee) return;
     const fullName = attendee.name || "Delegate";
-    const org = attendee.organization || "Himalayan Green Energy Expo";
+    const org = attendee.organization || "MAW presents Himalayan Green Energy Expo";
     const title = attendee.jobTitle || attendee.passType || "Expo Delegate";
     const phone = attendee.phone || "";
     const email = attendee.email || "";
@@ -169,7 +169,7 @@ function VerifyContent() {
       `TITLE:${title}`,
       phone ? `TEL;TYPE=CELL,VOICE:${phone}` : "",
       email ? `EMAIL;TYPE=INTERNET,WORK:${email}` : "",
-      `NOTE:Himalayan Green Energy Expo 2027 [Pass ID: ${attendee.id}]`,
+      `NOTE:MAW presents Himalayan Green Energy Expo 2027 [Pass ID: ${attendee.id}]`,
       currentUrl ? `URL:${currentUrl}` : "",
       "END:VCARD",
     ].filter(Boolean);
@@ -187,8 +187,8 @@ function VerifyContent() {
   const handleSaveCalendar = () => {
     const isGala = attendee?.role === "gala" || attendee?.passType?.toLowerCase().includes("gala") || attendee?.passType?.toLowerCase().includes("networking");
     const summary = isGala
-      ? "Himalayan Green Energy Expo - Networking Dinner"
-      : "Himalayan Green Energy Expo 2027";
+      ? "MAW presents Himalayan Green Energy Expo - Networking Dinner"
+      : "MAW presents Himalayan Green Energy Expo 2027";
     const location = isGala
       ? "Royal Tulip, Kathmandu, Nepal"
       : "BHRIKUTIMANDAP, KATHMANDU, NEPAL";
@@ -198,7 +198,7 @@ function VerifyContent() {
     const icsContent = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Himalayan Green Energy Expo//EN",
+      "PRODID:-//MAW presents Himalayan Green Energy Expo//EN",
       "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH",
       "BEGIN:VEVENT",
@@ -245,7 +245,7 @@ function VerifyContent() {
     ctx.fillStyle = "#007A5E";
     ctx.font = `bold ${10 * scale}px sans-serif`;
     ctx.textAlign = "center";
-    ctx.fillText("HIMALAYAN GREEN ENERGY EXPO 2027", width / 2, 40 * scale);
+    ctx.fillText("MAW PRESENTS HIMALAYAN GREEN ENERGY EXPO 2027", width / 2, 40 * scale);
 
     ctx.fillStyle = "#64748B";
     ctx.font = `normal ${8 * scale}px sans-serif`;
@@ -273,7 +273,7 @@ function VerifyContent() {
     // Organization
     ctx.fillStyle = "#334155";
     ctx.font = `bold ${12 * scale}px sans-serif`;
-    ctx.fillText(attendee.organization || "Himalayan Green Energy Expo", width / 2, 160 * scale);
+    ctx.fillText(attendee.organization || "MAW presents Himalayan Green Energy Expo", width / 2, 160 * scale);
 
     // Role / Tier
     ctx.fillStyle = "#64748B";
@@ -450,7 +450,7 @@ function VerifyContent() {
         {/* ── TOP EVENT HEADER ────────────────────────────────────────── */}
         <div className="text-center space-y-1 mb-6 w-full">
           <h1 className="text-base sm:text-lg font-extrabold tracking-wide text-slate-900 uppercase">
-            HIMALAYAN GREEN ENERGY EXPO 2027
+            MAW PRESENTS HIMALAYAN GREEN ENERGY EXPO 2027
           </h1>
           <p className="text-xs sm:text-sm font-medium text-slate-600">
             17–19 January 2027 · Magh 3–5, 2083
@@ -481,7 +481,7 @@ function VerifyContent() {
 
           {/* Organization */}
           <p className="text-base font-semibold text-slate-800 mt-2">
-            {attendee.organization || "Himalayan Green Energy Expo"}
+            {attendee.organization || "MAW presents Himalayan Green Energy Expo"}
           </p>
 
           {/* Role / Tier */}
@@ -593,7 +593,7 @@ function VerifyContent() {
         {/* ── FOOTER ─────────────────────────────────────────────────── */}
         <div className="text-center mt-7 space-y-1 w-full text-slate-500">
           <p className="text-xs font-semibold text-slate-700">
-            Himalayan Green Energy Expo 2027
+            MAW presents Himalayan Green Energy Expo 2027
           </p>
           <p className="text-xs italic text-slate-500">
             Resilient Energy, Prosperous Nepal

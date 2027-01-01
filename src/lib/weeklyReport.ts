@@ -45,7 +45,7 @@ export function renderWeeklyReport(summary: TrafficSummary, insights: Insight[],
   const html = `<!doctype html><html><body style="margin:0;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;">
 <div style="max-width:640px;margin:0 auto;padding:24px;background:#ffffff;">
   <div style="font-size:11px;letter-spacing:2px;color:${GREEN};text-transform:uppercase;font-weight:700;">Weekly traffic report</div>
-  <h1 style="font-size:22px;margin:6px 0 4px;color:#0f172a;">Himalayan Green Energy Expo website — last ${summary.days} days</h1>
+  <h1 style="font-size:22px;margin:6px 0 4px;color:#0f172a;">MAW presents Himalayan Green Energy Expo website — last ${summary.days} days</h1>
   <p style="font-size:13px;color:#64748b;margin:0 0 16px;">Where visitors came from, what they signed up for, and what to do next.</p>
 
   <table cellpadding="0" cellspacing="6" style="width:100%;"><tr>

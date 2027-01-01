@@ -106,7 +106,7 @@ export default function AboutPage() {
           {/* Left: Large statement */}
           <div className="space-y-6">
             <p className="text-[11px] font-mono font-bold text-[#10B981] uppercase tracking-[0.2em]">
-              {whyExpo?.badge || "02 / WHY HIMALAYAN GREEN ENERGY EXPO"}
+              {whyExpo?.badge || "02 / WHY MAW PRESENTS HIMALAYAN GREEN ENERGY EXPO"}
             </p>
             <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#061A2A] leading-tight tracking-tight">
               {whyExpo?.titleLine1 || "RESILIENT ENERGY,"}<br />
@@ -411,7 +411,7 @@ export default function AboutPage() {
                     <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-white/20 shadow-2xl group">
                       <Image
                         src={journeyExpo.milestoneCard.bannerImage || "/fifth_edition.jpeg"}
-                        alt="Himalayan Green Energy Expo 2027 - 5th Milestone Edition"
+                        alt="MAW presents Himalayan Green Energy Expo 2027 - 5th Milestone Edition"
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-700"
                         priority
@@ -772,7 +772,7 @@ export default function AboutPage() {
             <div className="relative w-48 h-28 sm:w-64 sm:h-36">
               <Image
                 src={fifthEditionDark?.logo || "/images/logo-expo.webp"}
-                alt={fifthEditionDark?.badge1 || "Himalayan Green Energy Expo"}
+                alt={fifthEditionDark?.badge1 || "MAW presents Himalayan Green Energy Expo"}
                 fill
                 className="object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
               />
@@ -781,7 +781,7 @@ export default function AboutPage() {
 
           {/* Expo full name */}
           <p className="text-xs sm:text-sm font-mono font-bold text-[#00E599] uppercase tracking-[0.25em]">
-            {fifthEditionDark?.badge1 || "Himalayan Green Energy Expo"}
+            {fifthEditionDark?.badge1 || "MAW presents Himalayan Green Energy Expo"}
           </p>
 
           <p className="text-[11px] font-mono text-slate-400 uppercase tracking-[0.2em]">

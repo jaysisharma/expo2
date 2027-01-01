@@ -32,7 +32,7 @@ export function GalaDinnerSection() {
                   </div>
 
                   <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-bold text-white tracking-tight leading-[1.15]">
-                    Himalayan Green Energy Expo <br />
+                    MAW presents Himalayan Green Energy Expo <br />
                     <span className="text-[#F5B544]">Networking Dinner</span>
                   </h2>
                 </div>

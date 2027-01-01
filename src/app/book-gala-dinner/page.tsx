@@ -220,7 +220,7 @@ function BookGalaDinnerForm() {
         {/* ── Header ─────────────────────────────────────────────────── */}
         <div className="mb-12">
           <p className="text-xs font-semibold text-emerald-500 uppercase tracking-widest mb-3">
-            Himalayan Green Energy Expo 2027
+            MAW presents Himalayan Green Energy Expo 2027
           </p>
           <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-5">
             Networking Dinner Pass Booking

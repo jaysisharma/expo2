@@ -196,7 +196,7 @@ export default function DroneCinemaModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Himalayan Energy Expo Cinema Archive"
+      aria-label="MAW presents Himalayan Green Energy Expo Cinema Archive"
       className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 lg:p-8 animate-in fade-in duration-200"
     >
       {/* Backdrop */}
@@ -219,7 +219,7 @@ export default function DroneCinemaModal({
             <div className="flex items-center gap-2">
               <Film className="w-4 h-4 text-[#00E599]" />
               <h3 className="text-xs sm:text-sm font-bold tracking-wider uppercase text-white font-inter-tight">
-                Himalayan Energy Expo <span className="text-slate-400 font-normal">· Cinema Archive</span>
+                MAW presents Himalayan Green Energy Expo <span className="text-slate-400 font-normal">· Cinema Archive</span>
               </h3>
             </div>
           </div>

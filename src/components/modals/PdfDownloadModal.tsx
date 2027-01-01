@@ -104,7 +104,7 @@ export default function PdfDownloadModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string>(PDFS.proposal);
   const [documentTitle, setDocumentTitle] = useState<string>(
-    "Himalayan Green Energy Expo Proposal (PDF)"
+    "MAW presents Himalayan Green Energy Expo Proposal (PDF)"
   );
 
   const [formData, setFormData] = useState({
@@ -127,7 +127,7 @@ export default function PdfDownloadModal() {
       if (customEvent.detail) {
         setPdfUrl(customEvent.detail.pdfUrl || PDFS.proposal);
         setDocumentTitle(
-          customEvent.detail.title || "Himalayan Green Energy Expo Proposal (PDF)"
+          customEvent.detail.title || "MAW presents Himalayan Green Energy Expo Proposal (PDF)"
         );
       }
       setIsSuccess(false);

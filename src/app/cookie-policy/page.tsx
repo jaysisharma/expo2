@@ -6,8 +6,8 @@ import CookieSettingsButton from "@/components/legal/CookieSettingsButton";
 import { CONTACT_DETAILS } from "@/data/contactInfo";
 
 export const metadata: Metadata = {
-  title: "Cookie Policy | Himalayan Green Energy Expo 2027",
-  description: "Which cookies the Himalayan Green Energy Expo website uses and how to control them.",
+  title: "Cookie Policy | MAW presents Himalayan Green Energy Expo 2027",
+  description: "Cookies used on the website of MAW presents Himalayan Green Energy Expo, and how to control them.",
 };
 
 const COOKIES = [
@@ -24,8 +24,8 @@ export default function CookiePolicyPage() {
       title="Cookie Policy"
       intro={
         <p>
-          Cookies are small text files stored in your browser. This page explains the cookies and similar storage the Himalayan
-          Green Energy Expo website uses. Read it together with our <Link href="/privacy-policy" className="text-[#007A5E] underline">Privacy Policy</Link>.
+          Cookies are small text files stored in your browser. This page explains the cookies and similar storage used by MAW presents Himalayan
+          Green Energy Expo website. Read it together with our <Link href="/privacy-policy" className="text-[#007A5E] underline">Privacy Policy</Link>.
         </p>
       }
       sections={[

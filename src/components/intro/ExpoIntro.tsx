@@ -30,7 +30,7 @@ export default function ExpoIntro() {
 
             <div className="space-y-4 text-base sm:text-lg text-slate-700 font-normal leading-relaxed">
               <p>
-                <strong>Himalayan Green Energy Expo 2027</strong> is Nepal&apos;s landmark international exhibition and business platform connecting green energy, clean technology, investment, and sustainable development.
+                <strong>MAW presents Himalayan Green Energy Expo 2027</strong>, Nepal&apos;s landmark international exhibition and business platform connecting green energy, clean technology, investment, and sustainable development.
               </p>
               <p className="text-sm sm:text-base text-slate-600">
                 Clean energy is not only about reducing carbon emissions; it is about creating economic opportunities, employment, industrial growth, and energy security for people and nations.

@@ -167,7 +167,7 @@ export function LatestNewsSection() {
 
               <p className="text-sm sm:text-base text-slate-600 max-w-2xl mt-3 leading-relaxed">
                 Stay updated with the latest announcements, milestones and activities related to
-                Himalayan Green Energy Expo 2027.
+                MAW presents Himalayan Green Energy Expo 2027.
               </p>
             </div>
 

@@ -4,7 +4,7 @@ export const faqsData: FAQItem[] = [
   {
     id: "faq-1",
     category: "General & Visiting",
-    question: "Who should attend the Himalayan Green Energy Expo Nepal?",
+    question: "Who should attend MAW presents Himalayan Green Energy Expo Nepal?",
     answer: "The expo is designed for energy developers, independent power producers (IPPs), mechanical & civil engineers, EPC contractors, financial institutions, international technology suppliers, government policymakers, researchers, and students interested in the renewable energy ecosystem.",
   },
   {

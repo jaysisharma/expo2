@@ -54,7 +54,7 @@ export function WhyExpoSection() {
           {/* Left: Headline */}
           <div className="space-y-5">
             <p className="text-[11px] font-mono font-bold tracking-widest text-[#007A5E] uppercase">
-              WHY HIMALAYAN GREEN ENERGY EXPO 2027?
+              WHY MAW PRESENTS HIMALAYAN GREEN ENERGY EXPO 2027?
             </p>
             <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-bold text-slate-900 tracking-tight leading-[1.12]">
               The 5th edition is{' '}

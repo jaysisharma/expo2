@@ -17,7 +17,7 @@ import {
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState({
-    eventName: "Himalayan Green Energy Expo Nepal 2027",
+    eventName: "MAW presents Himalayan Green Energy Expo Nepal 2027",
     eventDates: "Magh 3 – 5 · 17–19 Jan 2027",
     venue: "BHRIKUTIMANDAP, KATHMANDU, NEPAL",
     registrationsOpen: true,

@@ -64,7 +64,7 @@ export function WhyParticipateSection({ className = '' }: { className?: string }
             <div className="lg:col-span-5 self-start pt-0">
               <div className="flex items-center gap-2.5 mb-2.5">
                 <span className="text-xs font-bold text-[#147D72] uppercase tracking-wider font-mono">
-                  WHY HIMALAYAN GREEN ENERGY EXPO 2027
+                  WHY MAW PRESENTS HIMALAYAN GREEN ENERGY EXPO 2027
                 </span>
                 <div className="w-8 h-0.5 bg-[#147D72]/40 rounded-full" />
               </div>

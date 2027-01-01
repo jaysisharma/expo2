@@ -23,7 +23,7 @@ function KhaltiCheckoutContent() {
 
   const pidx = searchParams.get("pidx") || `KHALTI_CHECKOUT_${Date.now()}`;
   const orderId = searchParams.get("order_id") || "HHE27-ORDER";
-  const orderName = searchParams.get("order_name") || "Himalayan Green Energy Expo 2027 Reservation";
+  const orderName = searchParams.get("order_name") || "MAW presents Himalayan Green Energy Expo 2027 Reservation";
   const amountPaisa = Number(searchParams.get("amount")) || 600000;
   const returnUrl = searchParams.get("return_url") || "";
   const customerName = searchParams.get("name") || "";
@@ -141,7 +141,7 @@ function KhaltiCheckoutContent() {
         <div className="px-5 py-3 bg-purple-50/60 border-b border-purple-100 flex items-center justify-between text-xs text-purple-900">
           <div className="flex items-center gap-2 truncate pr-2">
             <Building2 className="w-3.5 h-3.5 text-[#5D2E8E] shrink-0" />
-            <span className="font-semibold truncate">Himalayan Green Energy Expo 2027</span>
+            <span className="font-semibold truncate">MAW presents Himalayan Green Energy Expo 2027</span>
           </div>
           <span className="text-[11px] font-mono text-purple-700 shrink-0 font-medium">IPPAN</span>
         </div>
@@ -222,7 +222,7 @@ function KhaltiCheckoutContent() {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                 </svg>
-                <span>Returning to Himalayan Green Energy Expo...</span>
+                <span>Returning to MAW presents Himalayan Green Energy Expo...</span>
               </div>
             </div>
           ) : (

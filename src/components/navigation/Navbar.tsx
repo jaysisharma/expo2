@@ -321,11 +321,11 @@ export function Navbar() {
         <Link
           href="/"
           className="group inline-flex items-center gap-2.5 sm:gap-3.5 shrink-0 focus-visible:outline-2 focus-visible:outline-[#00A370] rounded-xl transition-transform hover:opacity-95"
-          aria-label="Himalayan Green Energy Expo 2027 — Home"
+          aria-label="MAW presents Himalayan Green Energy Expo 2027 — Home"
         >
           <Image
             src="/images/logo-expo.webp"
-            alt="Himalayan Green Energy Expo"
+            alt="MAW presents Himalayan Green Energy Expo"
             width={220}
             height={150}
             priority

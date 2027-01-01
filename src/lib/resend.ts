@@ -49,7 +49,7 @@ export function replaceVariables(text: string, data: RecipientData): string {
   if (!text) return "";
   return text
     .replace(/\{\{name\}\}/gi, data.name || "Valued Delegate")
-    .replace(/\{\{organization\}\}/gi, data.organization || "Himalayan Green Energy Expo")
+    .replace(/\{\{organization\}\}/gi, data.organization || "MAW presents Himalayan Green Energy Expo")
     .replace(/\{\{passId\}\}/gi, data.passId || "N/A")
     .replace(/\{\{stallNumber\}\}/gi, data.stallNumber || "Main Exhibition Hall")
     .replace(/\{\{passType\}\}/gi, data.passType || data.role || "Official Pass")
@@ -153,14 +153,14 @@ function wrapEmailShell(opts: {
           <tr>
             <td style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:24px 36px;text-align:center;" class="mobile-padding">
               <div style="font-size:12px;font-weight:700;color:#1e293b;">
-                Himalayan Green Energy Expo 2027
+                MAW presents Himalayan Green Energy Expo 2027
               </div>
               <div style="margin-top:4px;font-size:11px;color:#64748b;line-height:1.6;">
                 Organizing Secretariat: IPPAN &amp; Event Solution Pvt. Ltd.<br/>
                 Email: <a href="mailto:info@eventsolutionnepal.com.np" style="color:#007A5E;text-decoration:none;font-weight:600;">info@eventsolutionnepal.com.np</a> &bull; Hotlines: +977-9703606348 / +977-9703606345
               </div>
               <div style="margin-top:10px;font-size:10px;color:#94a3b8;line-height:1.4;">
-                You are receiving this official correspondence as a registered attendee, exhibitor, or partner of the Himalayan Green Energy Expo.
+                You are receiving this official correspondence as a registered attendee, exhibitor, or partner of MAW presents Himalayan Green Energy Expo.
               </div>
             </td>
           </tr>
@@ -178,12 +178,12 @@ function wrapEmailShell(opts: {
  */
 export function generatePassReminderTemplate(recipient: RecipientData, payload: BulkEmailPayload): { subject: string; html: string; text: string } {
   const name = recipient.name || "Valued Delegate";
-  const org = recipient.organization || "Himalayan Green Energy Expo";
+  const org = recipient.organization || "MAW presents Himalayan Green Energy Expo";
   const passId = recipient.passId || "HHE-PENDING";
   const passType = recipient.passType || recipient.role || "Official Entry Pass";
   const stall = recipient.stallNumber;
 
-  const subject = replaceVariables(payload.subject || "Official Entry Pass Reminder — Himalayan Green Energy Expo 2027", recipient);
+  const subject = replaceVariables(payload.subject || "Official Entry Pass Reminder — MAW presents Himalayan Green Energy Expo 2027", recipient);
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://greenenergyexpo.org.np";
   const passVerificationUrl = `${appUrl}/verify?id=${encodeURIComponent(passId)}`;
 
@@ -192,7 +192,7 @@ export function generatePassReminderTemplate(recipient: RecipientData, payload: 
       Dear <strong>${escapeHtml(name)}</strong>,
     </p>
     <p style="margin:0 0 20px;font-size:14px;color:#334155;line-height:1.6;">
-      This is a quick reminder regarding your accreditation for the upcoming <strong>Himalayan Green Energy Expo 2027</strong> in Kathmandu. Your digital credential is active and verified in our organizer database.
+      This is a quick reminder regarding your accreditation for the upcoming <strong>MAW presents Himalayan Green Energy Expo 2027</strong> in Kathmandu. Your digital credential is active and verified in our organizer database.
     </p>
 
     <!-- Pass Ticket Box -->
@@ -238,7 +238,7 @@ export function generatePassReminderTemplate(recipient: RecipientData, payload: 
   `;
 
   const html = wrapEmailShell({
-    preheader: `Your digital entry pass reminder for Himalayan Green Energy Expo 2027: ${passId}`,
+    preheader: `Your digital entry pass reminder for MAW presents Himalayan Green Energy Expo 2027: ${passId}`,
     headerCategory: "Official Entry Accreditation",
     headerTitle: "Your Expo Pass & Admission Details",
     headerSubtitle: "17–19 January 2027 &bull; BHRIKUTIMANDAP &bull; KATHMANDU, NEPAL",
@@ -246,10 +246,10 @@ export function generatePassReminderTemplate(recipient: RecipientData, payload: 
   });
 
   const text = `
-Himalayan Green Energy Expo 2027 — Official Pass Reminder
+MAW presents Himalayan Green Energy Expo 2027 — Official Pass Reminder
 Dear ${name},
 
-This is a reminder regarding your registration for the Himalayan Green Energy Expo 2027.
+This is a reminder regarding your registration for MAW presents Himalayan Green Energy Expo 2027.
 Attendee: ${name}
 Organization: ${org}
 Pass Type: ${passType}
@@ -273,9 +273,9 @@ info@eventsolutionnepal.com.np
  */
 export function generateAnnouncementTemplate(recipient: RecipientData, payload: BulkEmailPayload): { subject: string; html: string; text: string } {
   const name = recipient.name || "Valued Delegate";
-  const subject = replaceVariables(payload.subject || "Important Announcement: Himalayan Green Energy Expo 2027", recipient);
+  const subject = replaceVariables(payload.subject || "Important Announcement: MAW presents Himalayan Green Energy Expo 2027", recipient);
   const headline = replaceVariables(payload.headline || "Official Expo Announcement & Highlights", recipient);
-  const messageBody = replaceVariables(payload.customMessage || "We are pleased to share the latest updates for the upcoming Himalayan Green Energy Expo 2027.", recipient);
+  const messageBody = replaceVariables(payload.customMessage || "We are pleased to share the latest updates for the upcoming MAW presents Himalayan Green Energy Expo 2027.", recipient);
 
   const ctaButtonHtml = payload.ctaText && payload.ctaUrl ? `
     <div style="margin:26px 0;text-align:center;">
@@ -309,13 +309,13 @@ ${escapeHtml(messageBody)}
     preheader: headline.slice(0, 100),
     headerCategory: "Official Announcement",
     headerTitle: headline,
-    headerSubtitle: "Himalayan Green Energy Expo 2027 &bull; Kathmandu",
+    headerSubtitle: "MAW presents Himalayan Green Energy Expo 2027 &bull; Kathmandu",
     contentHtml,
   });
 
   const text = `
 ${headline}
-Himalayan Green Energy Expo 2027
+MAW presents Himalayan Green Energy Expo 2027
 
 Dear ${name},
 
@@ -339,14 +339,14 @@ export function generateExhibitorBriefTemplate(recipient: RecipientData, payload
   const stall = recipient.stallNumber || "Main Hall";
   const passId = recipient.passId || "EXH-PASS";
 
-  const subject = replaceVariables(payload.subject || "Exhibitor Logistics & Booth Setup Guidelines — Himalayan Green Energy Expo", recipient);
+  const subject = replaceVariables(payload.subject || "Exhibitor Logistics & Booth Setup Guidelines — MAW presents Himalayan Green Energy Expo", recipient);
 
   const contentHtml = `
     <p style="margin:0 0 16px;font-size:15px;color:#0f172a;line-height:1.6;">
       Dear <strong>${escapeHtml(name)}</strong> (${escapeHtml(org)}),
     </p>
     <p style="margin:0 0 20px;font-size:14px;color:#334155;line-height:1.6;">
-      We look forward to welcoming you to the <strong>Himalayan Green Energy Expo 2027</strong>. Please review the mandatory stall setup timeline and logistical checklist below:
+      We look forward to welcoming you to <strong>MAW presents Himalayan Green Energy Expo 2027</strong>. Please review the mandatory stall setup timeline and logistical checklist below:
     </p>
 
     <!-- Stall Overview Card -->
@@ -401,7 +401,7 @@ export function generateExhibitorBriefTemplate(recipient: RecipientData, payload
   });
 
   const text = `
-Exhibitor Logistics & Setup — Himalayan Green Energy Expo 2027
+Exhibitor Logistics & Setup — MAW presents Himalayan Green Energy Expo 2027
 Dear ${name} (${org}),
 
 Assigned Stall: ${stall}
@@ -426,7 +426,7 @@ info@eventsolutionnepal.com.np | +977-9703606348
  */
 export function generateScheduleUpdateTemplate(recipient: RecipientData, payload: BulkEmailPayload): { subject: string; html: string; text: string } {
   const name = recipient.name || "Delegate";
-  const subject = replaceVariables(payload.subject || "Conference Schedule & Keynote Sessions — Himalayan Green Energy Expo 2027", recipient);
+  const subject = replaceVariables(payload.subject || "Conference Schedule & Keynote Sessions — MAW presents Himalayan Green Energy Expo 2027", recipient);
 
   const contentHtml = `
     <p style="margin:0 0 16px;font-size:15px;color:#0f172a;line-height:1.6;">
@@ -466,7 +466,7 @@ export function generateScheduleUpdateTemplate(recipient: RecipientData, payload
   `;
 
   const html = wrapEmailShell({
-    preheader: "Official Conference Schedule & Keynote Sessions for Himalayan Green Energy Expo",
+    preheader: "Official Conference Schedule & Keynote Sessions for MAW presents Himalayan Green Energy Expo",
     headerCategory: "Conference Programme",
     headerTitle: "Summit Schedule & Sessions",
     headerSubtitle: "17–19 January 2027 &bull; BHRIKUTIMANDAP &bull; KATHMANDU, NEPAL",
@@ -474,7 +474,7 @@ export function generateScheduleUpdateTemplate(recipient: RecipientData, payload
   });
 
   const text = `
-Conference Schedule — Himalayan Green Energy Expo 2027
+Conference Schedule — MAW presents Himalayan Green Energy Expo 2027
 Dear ${name},
 
 Official session schedule:
@@ -496,9 +496,9 @@ Organizing Secretariat
  */
 export function generateCustomTemplate(recipient: RecipientData, payload: BulkEmailPayload): { subject: string; html: string; text: string } {
   const name = recipient.name || "Delegate";
-  const subject = replaceVariables(payload.subject || "Message from Himalayan Green Energy Expo 2027", recipient);
+  const subject = replaceVariables(payload.subject || "Message from MAW presents Himalayan Green Energy Expo 2027", recipient);
   const headline = replaceVariables(payload.headline || "Official Communication", recipient);
-  const rawBody = replaceVariables(payload.customMessage || "Greetings from Himalayan Green Energy Expo 2027.", recipient);
+  const rawBody = replaceVariables(payload.customMessage || "Greetings from MAW presents Himalayan Green Energy Expo 2027.", recipient);
 
   const ctaButtonHtml = payload.ctaText && payload.ctaUrl ? `
     <div style="margin:24px 0;text-align:center;">
@@ -522,13 +522,13 @@ ${escapeHtml(rawBody)}
     preheader: headline.slice(0, 100),
     headerCategory: "Official Update",
     headerTitle: headline,
-    headerSubtitle: "Himalayan Green Energy Expo 2027 &bull; Kathmandu",
+    headerSubtitle: "MAW presents Himalayan Green Energy Expo 2027 &bull; Kathmandu",
     contentHtml,
   });
 
   const text = `
 ${headline}
-Himalayan Green Energy Expo 2027
+MAW presents Himalayan Green Energy Expo 2027
 
 Dear ${name},
 
@@ -574,7 +574,7 @@ export async function sendBulkEmailsWithResend(payload: BulkEmailPayload) {
   }
 
   const { recipients, fromName, fromEmail, replyTo, testEmailOnly } = payload;
-  const senderName = fromName || "Himalayan Green Energy Expo 2027";
+  const senderName = fromName || "MAW presents Himalayan Green Energy Expo 2027";
   
   // Cleanly parse sender email if formatted as "Name <email@domain.com>" or just "email@domain.com"
   const rawSender = fromEmail || process.env.RESEND_FROM_EMAIL || "info@himalayanenergyexpo.com";

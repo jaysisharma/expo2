@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Expo Highlights & Experience | Himalayan Green Energy Expo 2027",
+  title: "Expo Highlights & Experience | MAW presents Himalayan Green Energy Expo 2027",
   description:
     "Explore exhibition pavilions, heavy machinery arenas, B2B matchmaking deal rooms, and daily technical showcases at Bhrikutimandap, Kathmandu.",
 };

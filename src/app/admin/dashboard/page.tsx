@@ -622,7 +622,7 @@ export default function AdminDashboardPage() {
               </Link>
             </div>
             <p className="font-medium text-slate-800">
-              {data?.settings?.eventName || "Himalayan Green Energy Expo 2027"}
+              {data?.settings?.eventName || "MAW presents Himalayan Green Energy Expo 2027"}
             </p>
             <p className="text-slate-600 flex items-center gap-1.5">
               <CalendarDays className="w-3.5 h-3.5 text-slate-400" />

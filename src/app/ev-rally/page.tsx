@@ -243,7 +243,7 @@ export default function EVRallyPage() {
           <div className="flex justify-center -mt-1 sm:-mt-10">
             <Image
               src="/images/ev-rally/gdc-logo.webp"
-              alt="Green Drive Carnival — World Heritage to Hydro Heritage. Sub event of Himalayan Green Energy Expo. Poush 25th, 2083 | Jan 9th, 2027 | Saturday"
+              alt="Green Drive Carnival — World Heritage to Hydro Heritage. Sub event of MAW presents Himalayan Green Energy Expo. Poush 25th, 2083 | Jan 9th, 2027 | Saturday"
               width={470}
               height={355}
               priority
@@ -502,7 +502,7 @@ export default function EVRallyPage() {
                   <p className="text-sm sm:text-base text-[#e3263a] leading-snug">
                     Winners will be announced on the <br className="hidden sm:block" />
                     <strong className="italic">OPENING DAY</strong> of the{" "}
-                    <strong className="italic">HIMALAYAN GREEN ENERGY EXPO 2027</strong> <br className="hidden sm:block" />
+                    <strong className="italic">MAW PRESENTS HIMALAYAN GREEN ENERGY EXPO 2027</strong> <br className="hidden sm:block" />
                     and rewarded with <strong className="italic text-lg sm:text-xl">exciting gift vouchers.</strong>
                   </p>
                 </div>

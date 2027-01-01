@@ -39,7 +39,7 @@ export const INAUGURAL_MOMENTS: InauguralMoment[] = [
   {
     id: 'm4',
     image: '/images/event-photo-5.webp',
-    title: 'Unveiling the Official Himalayan Expo Directory',
+    title: 'Unveiling the Official MAW presents Himalayan Green Energy Expo Directory',
     subtitle: 'Official release of the comprehensive national clean energy industry registry',
   },
   {

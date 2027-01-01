@@ -53,7 +53,7 @@ async function saveCampaignLocally(campaign: any) {
 export async function GET() {
   try {
     const isConfigured = !!process.env.RESEND_API_KEY;
-    const defaultSender = process.env.RESEND_FROM_EMAIL || "Himalayan Green Energy Expo <info@himalayanenergyexpo.com>";
+    const defaultSender = process.env.RESEND_FROM_EMAIL || "MAW presents Himalayan Green Energy Expo <info@himalayanenergyexpo.com>";
 
     // Fetch campaigns history
     let campaigns = await getFirebaseEmailCampaigns();
@@ -107,7 +107,7 @@ async function handlePOST(req: NextRequest) {
 
       const rendered = renderEmailForRecipient(sample, {
         recipients: [sample],
-        subject: subject || "Himalayan Green Energy Expo 2027",
+        subject: subject || "MAW presents Himalayan Green Energy Expo 2027",
         templateType: templateType || "announcement",
         headline,
         customMessage,

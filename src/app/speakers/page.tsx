@@ -53,7 +53,7 @@ export default function SpeakersPage() {
                 Leadership & Organizers
               </h1>
               <p className="mt-3 text-sm sm:text-base text-emerald-100/75 max-w-2xl font-normal">
-                Independent Power Producers&apos; Association, Nepal (IPPAN) Executive Committee and Event Solution Leadership steering the Himalayan Green Energy Expo.
+                Independent Power Producers&apos; Association, Nepal (IPPAN) Executive Committee and Event Solution Leadership steering MAW presents Himalayan Green Energy Expo.
               </p>
             </div>
 

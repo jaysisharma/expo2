@@ -12,14 +12,14 @@
     "ctaStallText": "Book a Stall"
   },
   "whyExpo": {
-    "badge": "02 / WHY HIMALAYAN GREEN ENERGY EXPO",
+    "badge": "02 / WHY MAW PRESENTS HIMALAYAN GREEN ENERGY EXPO",
     "titleLine1": "RESILIENT ENERGY,",
     "titleLine2": "PROSPEROUS NEPAL.",
     "substatement": "Building an energy future that is sustainable and disaster-resilient.",
     "paragraphs": [
       "Nepal's energy sector is entering a pivotal phase. Hydropower capacity has grown to approximately 4,145.7 MW, with a national target of 30,000 MW by 2035 — expanding beyond domestic power needs toward industrial growth, electric mobility, renewable energy, and cross-border power trade with India and Bangladesh.",
       "But this growth is now being tested. Recent flash floods and debris flows have damaged hydropower projects across the country, exposing the vulnerability of energy infrastructure to climate-related disasters. The sector's future depends not only on scaling capacity, but on building it to withstand a changing climate.",
-      "Since 2018, the Himalayan Hydro Expo has connected key stakeholders across four editions through 2024. Himalayan Green Energy Expo 2027 marks the next chapter, expanding this established platform into a broader green-energy forum, while placing resilience at the center of the conversation."
+      "Since 2018, the Himalayan Hydro Expo has connected key stakeholders across four editions through 2024. MAW presents Himalayan Green Energy Expo 2027, the next chapter, expands this established platform into a broader green-energy forum, while placing resilience at the center of the conversation."
     ],
     "featureImage": "/images/gallery/2022/FOTO5680.webp",
     "featureCaption": "BHRIKUTIMANDAP · KATHMANDU"
@@ -236,7 +236,7 @@
     ]
   },
   "fifthEditionDark": {
-    "badge1": "Himalayan Green Energy Expo",
+    "badge1": "MAW presents Himalayan Green Energy Expo",
     "badge2": "2027 / 5TH EDITION",
     "logo": "/images/logo-expo.webp",
     "titleLine1": "THE NEXT",

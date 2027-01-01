@@ -36,7 +36,7 @@ export const DEFAULT_ADMIN: AdminUser = {
   email: "admin@hydroexpo.org.np",
   role: "Super Admin",
   avatar: "/images/logo.webp",
-  organization: "Himalayan Green Energy Expo",
+  organization: "MAW presents Himalayan Green Energy Expo",
 };
 
 export function AdminAuthProvider({ children }: { children: React.ReactNode }) {

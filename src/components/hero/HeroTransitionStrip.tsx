@@ -5,7 +5,7 @@ import React from 'react';
 export function HeroTransitionStrip() {
   const tickerItems = [
     { text: '5TH MILESTONE EDITION', highlight: 'text-[#38BDF8]' },
-    { text: 'HIMALAYAN GREEN ENERGY EXPO', highlight: 'text-white' },
+    { text: 'MAW PRESENTS HIMALAYAN GREEN ENERGY EXPO', highlight: 'text-white' },
     { text: '“GREEN ENERGY FOR PROSPERITY”', highlight: 'text-[#25C176]' },
     { text: 'KATHMANDU, NEPAL · 17–19 JAN 2027 · MAGH 3–5, 2083', highlight: 'text-white' },
     { text: '150+ EXHIBITORS · 300+ STALLS', highlight: 'text-[#38BDF8]' },

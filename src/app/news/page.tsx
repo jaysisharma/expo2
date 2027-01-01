@@ -135,7 +135,7 @@ export default function NewsPage() {
               News &amp; Press Coverage
             </h1>
             <p className="mt-3 text-sm sm:text-base text-emerald-100/75 max-w-2xl font-normal leading-relaxed">
-              National and international media coverage, ministerial announcements, and editorial reporting on the Himalayan Green Energy Expo 2027.
+              National and international media coverage, ministerial announcements, and editorial reporting on MAW presents Himalayan Green Energy Expo 2027.
             </p>
           </div>
         </div>

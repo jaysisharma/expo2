@@ -2,9 +2,9 @@
 import { CONTACT_DETAILS } from "@/data/contactInfo";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://himalayanenergyexpo.com").replace(/\/$/, "");
-export const SITE_NAME = "Himalayan Green Energy Expo 2027";
+export const SITE_NAME = "MAW presents Himalayan Green Energy Expo 2027";
 export const SITE_DESCRIPTION =
-  "MAW presents South Asia's apex clean energy convergence — the 5th Himalayan Green Energy Expo. 17–19 January 2027 at Bhrikutimandap, Kathmandu, Nepal. Exhibition, conference, B2B networking and the EV Rally.";
+  "MAW presents South Asia's apex clean energy convergence — the 5th MAW presents Himalayan Green Energy Expo. 17–19 January 2027 at Bhrikutimandap, Kathmandu, Nepal. Exhibition, conference, B2B networking and the EV Rally.";
 
 export const EVENT = {
   startDate: "2027-01-17T10:00:00+05:45",

@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/seo/StructuredData";
 import { faqsData } from "@/data/faqs";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions (FAQ) | Himalayan Green Energy Expo 2027",
+  title: "Frequently Asked Questions (FAQ) | MAW presents Himalayan Green Energy Expo 2027",
   description:
     "Find answers regarding visitor badge registration, exhibition stall booking, conference delegate passes, international visa facilitation letters, and customs support.",
 };

@@ -95,7 +95,7 @@ export default function WelcomeExpoModal() {
                 </div>
                 <Image
                   src="/popup-ev-rally.jpg"
-                  alt="Green Drive Carnival — World Heritage to Hydro Heritage EV Rally, sub event of Himalayan Green Energy Expo. Poush 25, 2083 | Jan 9, 2027, Saturday. Registration mandatory by January 5, 2027 to participate. Scan or click for EV registration."
+                  alt="Green Drive Carnival — World Heritage to Hydro Heritage EV Rally, sub event of MAW presents Himalayan Green Energy Expo. Poush 25, 2083 | Jan 9, 2027, Saturday. Registration mandatory by January 5, 2027 to participate. Scan or click for EV registration."
                   width={960}
                   height={1600}
                   priority
@@ -107,7 +107,7 @@ export default function WelcomeExpoModal() {
               <Link href="/book-stall" onClick={handleClose} className="block shrink-0">
                 <Image
                   src="/popup.jpg"
-                  alt="3 reasons to participate at Himalayan Green Energy Expo 2027, 17-19 January 2027, Bhrikutimandap, Kathmandu. Book your space now."
+                  alt="3 reasons to participate at MAW presents Himalayan Green Energy Expo 2027, 17-19 January 2027, Bhrikutimandap, Kathmandu. Book your space now."
                   width={1080}
                   height={1350}
                   priority

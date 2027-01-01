@@ -17,7 +17,7 @@ export function SocialLinks({
           href={s.href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Himalayan Green Energy Expo on ${s.label}`}
+          aria-label={`MAW presents Himalayan Green Energy Expo on ${s.label}`}
           title={s.label}
           className={`w-9 h-9 rounded-lg border border-white/15 text-white flex items-center justify-center shadow-sm transition-transform hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-emerald-400 ${s.bg} ${linkClassName}`}
         >

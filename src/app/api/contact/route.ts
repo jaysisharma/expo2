@@ -124,7 +124,7 @@ async function handlePOST(req: NextRequest) {
 
     // 2. Prepare & Send Email to info@himalayanenergyexpo.com
     const receiverEmail = process.env.CONTACT_RECEIVER_EMAIL || CONTACT_DETAILS.emails.expo || "info@himalayanenergyexpo.com";
-    const fromName = process.env.SMTP_FROM_NAME || "Himalayan Green Energy Expo";
+    const fromName = process.env.SMTP_FROM_NAME || "MAW presents Himalayan Green Energy Expo";
     const smtpUser = process.env.SMTP_USER;
 
     const transporter = createTransporter();
@@ -154,7 +154,7 @@ async function handlePOST(req: NextRequest) {
           <tr>
             <td style="background-color: #04281E; padding: 28px 32px; text-align: left; border-bottom: 3px solid #10b981;">
               <div style="font-size: 11px; font-weight: 700; color: #34d399; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;">
-                Himalayan Green Energy Expo 2027
+                MAW presents Himalayan Green Energy Expo 2027
               </div>
               <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px;">
                 New Website Contact Inquiry
@@ -230,7 +230,7 @@ ${escapeHtml(trimmedMessage)}
           <!-- Action Button: Direct Reply -->
           <tr>
             <td style="padding: 0 32px 32px 32px; text-align: center;">
-              <a href="mailto:${escapeHtml(trimmedEmail)}?subject=${encodeURIComponent(`Re: ${resolvedSubject} - Himalayan Green Energy Expo`)}" style="display: inline-block; background-color: #10b981; color: #ffffff; font-size: 14px; font-weight: 700; padding: 12px 28px; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);">
+              <a href="mailto:${escapeHtml(trimmedEmail)}?subject=${encodeURIComponent(`Re: ${resolvedSubject} - MAW presents Himalayan Green Energy Expo`)}" style="display: inline-block; background-color: #10b981; color: #ffffff; font-size: 14px; font-weight: 700; padding: 12px 28px; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);">
                 Reply to ${escapeHtml(trimmedName)} &rarr;
               </a>
             </td>
@@ -240,7 +240,7 @@ ${escapeHtml(trimmedMessage)}
           <tr>
             <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 32px; text-align: center; font-size: 12px; color: #64748b; line-height: 1.5;">
               <p style="margin: 0;">
-                This message was submitted via the contact form on <strong>Himalayan Green Energy Expo 2027</strong>.
+                This message was submitted via the contact form on <strong>MAW presents Himalayan Green Energy Expo 2027</strong>.
               </p>
               <p style="margin: 4px 0 0 0; color: #94a3b8;">
                 Exhibition: 17–19 January 2027 &bull; Bhrikuti Mandap, Kathmandu, Nepal
@@ -257,7 +257,7 @@ ${escapeHtml(trimmedMessage)}
       `;
 
       const textFallback = `
-New Contact Inquiry - Himalayan Green Energy Expo 2027
+New Contact Inquiry - MAW presents Himalayan Green Energy Expo 2027
 ------------------------------------------------------
 Sender: ${trimmedName}
 Email: ${trimmedEmail}
@@ -273,11 +273,11 @@ Direct reply: mailto:${trimmedEmail}
       `.trim();
 
       const userTextFallback = `
-Thank you for contacting Himalayan Green Energy Expo 2027
+Thank you for contacting MAW presents Himalayan Green Energy Expo 2027
 ---------------------------------------------------------
 Dear ${trimmedName},
 
-Thank you for reaching out to the organizing secretariat of the Himalayan Green Energy Expo 2027.
+Thank you for reaching out to the organizing secretariat of MAW presents Himalayan Green Energy Expo 2027.
 This is an automated confirmation that we have received your inquiry. An expo representative will review your message and get in touch with you shortly.
 
 INQUIRY DETAILS:
@@ -301,7 +301,7 @@ EVENT DETAILS:
 
 Warm regards,
 Organizing Secretariat
-Himalayan Green Energy Expo 2027
+MAW presents Himalayan Green Energy Expo 2027
 Independent Power Producers' Association, Nepal (IPPAN) & Event Solution Pvt. Ltd.
       `.trim();
 
@@ -310,7 +310,7 @@ Independent Power Producers' Association, Nepal (IPPAN) & Event Solution Pvt. Lt
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Inquiry Received — Himalayan Green Energy Expo 2027</title>
+  <title>Inquiry Received — MAW presents Himalayan Green Energy Expo 2027</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b;">
   <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f1f5f9; padding: 30px 15px;">
@@ -322,7 +322,7 @@ Independent Power Producers' Association, Nepal (IPPAN) & Event Solution Pvt. Lt
           <tr>
             <td style="background-color: #04281E; padding: 28px 32px; text-align: left; border-bottom: 3px solid #10b981;">
               <div style="font-size: 11px; font-weight: 700; color: #34d399; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;">
-                Himalayan Green Energy Expo 2027 &bull; 5th Edition
+                MAW presents Himalayan Green Energy Expo 2027 &bull; 5th Edition
               </div>
               <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #ffffff;">
                 We Have Received Your Inquiry
@@ -340,7 +340,7 @@ Independent Power Producers' Association, Nepal (IPPAN) & Event Solution Pvt. Lt
                 Dear <strong>${escapeHtml(trimmedName)}</strong>,
               </p>
               <p style="font-size: 14px; color: #334155; line-height: 1.6;">
-                Thank you for reaching out to the organizing secretariat of the <strong>Himalayan Green Energy Expo 2027</strong>.
+                Thank you for reaching out to the organizing secretariat of <strong>MAW presents Himalayan Green Energy Expo 2027</strong>.
               </p>
               <p style="font-size: 14px; color: #334155; line-height: 1.6;">
                 This is an automated confirmation to let you know that our team has successfully logged your message. An official expo representative will review your inquiry and get back to you shortly.
@@ -416,7 +416,7 @@ Independent Power Producers' Association, Nepal (IPPAN) & Event Solution Pvt. Lt
               <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #334155;">
                 Warm regards,<br/>
                 <strong>Organizing Secretariat</strong><br/>
-                <span style="font-size: 12px; color: #64748b;">Himalayan Green Energy Expo 2027</span><br/>
+                <span style="font-size: 12px; color: #64748b;">MAW presents Himalayan Green Energy Expo 2027</span><br/>
                 <a href="https://www.higex.org" style="color: #007A5E; font-size: 12px; text-decoration: none;">www.higex.org</a>
               </div>
             </td>
@@ -429,7 +429,7 @@ Independent Power Producers' Association, Nepal (IPPAN) & Event Solution Pvt. Lt
                 Jointly Organized by <strong>Independent Power Producers&apos; Association, Nepal (IPPAN)</strong> &amp; <strong>Event Solution Pvt. Ltd.</strong>
               </p>
               <p style="margin: 4px 0 0 0;">
-                &copy; ${new Date().getFullYear()} Himalayan Green Energy Expo. This is an automated email confirmation.
+                &copy; ${new Date().getFullYear()} MAW presents Himalayan Green Energy Expo. This is an automated email confirmation.
               </p>
             </td>
           </tr>
@@ -465,7 +465,7 @@ Independent Power Producers' Association, Nepal (IPPAN) & Event Solution Pvt. Lt
           from: `"${fromName}" <${smtpUser}>`,
           to: trimmedEmail,
           replyTo: `"Expo Secretariat" <info@eventsolutionnepal.com.np>`,
-          subject: `Inquiry Received: ${resolvedSubject} [Ref: ${inquiryId}] | Himalayan Green Energy Expo 2027`,
+          subject: `Inquiry Received: ${resolvedSubject} [Ref: ${inquiryId}] | MAW presents Himalayan Green Energy Expo 2027`,
           text: userTextFallback,
           html: userAckHtml,
         }).catch((err) => {

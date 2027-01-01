@@ -252,7 +252,7 @@ export default function AdminPdfDownloadsPage() {
                     <td className="px-4 py-3 text-slate-500">{sourceText(l)}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-right">
                       <a
-                        href={`mailto:${l.email}?subject=${encodeURIComponent("Himalayan Green Energy Expo 2027")}`}
+                        href={`mailto:${l.email}?subject=${encodeURIComponent("MAW presents Himalayan Green Energy Expo 2027")}`}
                         title="Email"
                         className="inline-flex p-1.5 rounded-lg text-[#234679] hover:bg-slate-100"
                       >
