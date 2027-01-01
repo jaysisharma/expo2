@@ -75,7 +75,7 @@ export default function GalaDinnerPage() {
           </h1>
 
           <p className="text-base sm:text-lg text-emerald-100/80 max-w-2xl leading-relaxed">
-            The flagship social and executive climax of the Himalayan Green Energy Expo 2027. Hosted at the prestigious <strong className="text-white">Royal Tulip Kathmandu (Gwarko)</strong>.
+            The flagship social and executive climax of MAW presents Himalayan Green Energy Expo 2027. Hosted at the prestigious <strong className="text-white">Royal Tulip Kathmandu (Gwarko)</strong>.
           </p>
 
           {/* Quick Date, Time & Venues Bar */}

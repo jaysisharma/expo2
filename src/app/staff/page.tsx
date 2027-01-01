@@ -994,7 +994,7 @@ export default function StaffCheckinPage() {
       {/* ── FOOTER ─────────────────────────────────────────────────── */}
       <footer className="py-4 px-4 border-t border-slate-200/90 bg-white text-center text-xs text-slate-500 space-y-0.5">
         <p className="font-medium text-slate-600">
-          Himalayan Green Energy Expo 2027 · Gate Verification Station
+          MAW presents Himalayan Green Energy Expo 2027 · Gate Verification Station
         </p>
         <p className="text-[11px] text-slate-400">
           Subdomain: <span className="font-mono text-emerald-700">staff.greenenergyexpo.org.np</span> (or <span className="font-mono text-slate-600">/staff</span>)

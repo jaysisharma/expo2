@@ -112,7 +112,7 @@ async function handlePOST(req: Request) {
         Our team will verify the payment and confirm your seat <strong>within 24 hours</strong>. Once verified, you'll receive a
         confirmation email with your entry pass and QR code. This email is not a ticket.</p>
         <p style="font-size: 13px; color: #475569;">Seats: ${esc(t.quantity || 1)} · Amount: ${esc(ticketTotal)}${amount ? ` · Amount stated: ${esc(amount)}` : ""}</p>
-        <p style="font-size: 13px; color: #475569;">Questions? Call +977-9703606348 / 9703606345.<br/>Himalayan Green Energy Expo 2027 Secretariat</p>
+        <p style="font-size: 13px; color: #475569;">Questions? Call +977-9703606348 / 9703606345.<br/>MAW presents Himalayan Green Energy Expo 2027 Secretariat</p>
       </div>`;
       const teamHtml = `
       <div style="font-family: Arial, sans-serif; color: #0f172a; max-width: 620px;">
@@ -199,7 +199,7 @@ async function handlePOST(req: Request) {
           ${amount ? `<tr><td style="padding: 5px 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Amount paid</td><td style="padding: 5px 10px; border: 1px solid #e2e8f0;">${esc(amount)}</td></tr>` : ""}
         </table>
         <p style="font-size: 13px; color: #475569;">Questions? Reply to this email or call +977-9703606348 / 9703606345.</p>
-        <p style="font-size: 13px; color: #475569;">Himalayan Green Energy Expo 2027 Secretariat</p>
+        <p style="font-size: 13px; color: #475569;">MAW presents Himalayan Green Energy Expo 2027 Secretariat</p>
       </div>`;
 
     const teamHtml = `
@@ -235,7 +235,7 @@ async function handlePOST(req: Request) {
       await Promise.all([
         sendMail({
           to: [booking.email],
-          subject: `Payment receipt received - Ref ${bookingId} | Himalayan Green Energy Expo 2027`,
+          subject: `Payment receipt received - Ref ${bookingId} | MAW presents Himalayan Green Energy Expo 2027`,
           html: customerHtml,
         }).catch((err) => console.warn("[receipt] Exhibitor email failed:", err)),
         sendMail({

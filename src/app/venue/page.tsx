@@ -6,9 +6,9 @@ import VenueMapAnd360 from "@/components/venue/VenueMapAnd360";
 import { MapPin, Navigation, ExternalLink, Calendar, ArrowRight, Eye } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Exhibition Venue & 360° View | Himalayan Green Energy Expo Nepal 2026",
+  title: "Exhibition Venue & 360° View | MAW presents Himalayan Green Energy Expo Nepal 2027",
   description:
-    "Bhrikutimandap Exhibition Hall, Exhibition Road, Kathmandu, Nepal. Explore the official venue and interactive 360° view for Himalayan Green Energy Expo 2027.",
+    "Bhrikutimandap Exhibition Hall, Exhibition Road, Kathmandu, Nepal. Explore the official venue and interactive 360° view for MAW presents Himalayan Green Energy Expo 2027.",
 };
 
 export default function VenuePage() {
@@ -48,7 +48,7 @@ export default function VenuePage() {
             <div className="lg:col-span-6 relative min-h-[300px] sm:min-h-[380px] bg-slate-900">
               <Image
                 src="/images/gallery/2024_expo.webp"
-                alt="Bhrikutimandap Exhibition Hall Kathmandu - Himalayan Green Energy Expo 2027"
+                alt="Bhrikutimandap Exhibition Hall Kathmandu - MAW presents Himalayan Green Energy Expo 2027"
                 fill
                 priority
                 className="object-cover"

@@ -120,7 +120,7 @@ export default function EditionGalleryModal({
         {/* Footer */}
         <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 shrink-0">
           <span className="font-mono">
-            Himalayan Green Energy Expo · Official Photo Archive {year}
+            MAW presents Himalayan Green Energy Expo · Official Photo Archive {year}
           </span>
           <button
             onClick={onClose}

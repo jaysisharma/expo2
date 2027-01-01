@@ -5,8 +5,8 @@ import LegalPage from "@/components/legal/LegalPage";
 import { CONTACT_DETAILS } from "@/data/contactInfo";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Himalayan Green Energy Expo 2027",
-  description: "How the Himalayan Green Energy Expo collects, uses and protects your personal information.",
+  title: "Privacy Policy | MAW presents Himalayan Green Energy Expo 2027",
+  description: "Privacy at MAW presents Himalayan Green Energy Expo: how your personal information is collected, used and protected.",
 };
 
 export default function PrivacyPolicyPage() {
@@ -18,7 +18,7 @@ export default function PrivacyPolicyPage() {
       lastUpdated="29 November 2026"
       intro={
         <p>
-          The Himalayan Green Energy Expo (&ldquo;the Expo&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is jointly organised by
+          MAW presents Himalayan Green Energy Expo (&ldquo;the Expo&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is jointly organised by
           the Independent Power Producers&apos; Association, Nepal (IPPAN) and Event Solution Pvt. Ltd., {CONTACT_DETAILS.address.full}.
           This policy explains what personal information we collect through this website, why we collect it, and the choices you have.
         </p>

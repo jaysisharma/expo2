@@ -249,7 +249,7 @@ async function handlePOST(req: Request) {
     try {
       const transporter = createTransporter();
       if (transporter && effectivePaymentMethod !== 'khalti') {
-        const fromName = process.env.SMTP_FROM_NAME || "Himalayan Green Energy Expo 2027";
+        const fromName = process.env.SMTP_FROM_NAME || "MAW presents Himalayan Green Energy Expo 2027";
         const smtpUser = process.env.SMTP_USER;
 
         const emailHtml = `
@@ -264,7 +264,7 @@ async function handlePOST(req: Request) {
           <tr>
             <td style="background-color: #04281E; padding: 26px 32px; text-align: left; border-bottom: 3px solid #10b981;">
               <div style="font-size: 11px; font-weight: 700; color: #34d399; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;">
-                Himalayan Green Energy Expo 2027
+                MAW presents Himalayan Green Energy Expo 2027
               </div>
               <h1 style="margin: 0; font-size: 20px; font-weight: 800; color: #ffffff;">
                 Networking Dinner Reservation Acknowledgment
@@ -280,7 +280,7 @@ async function handlePOST(req: Request) {
                 Dear <strong>${esc(name)}</strong>,
               </p>
               <p style="font-size: 14px; color: #334155; line-height: 1.6;">
-                Thank you for reserving your seats for the official <strong>VIP Networking Dinner &amp; Banquet</strong> of the Himalayan Green Energy Expo 2027.
+                Thank you for reserving your seats for the official <strong>VIP Networking Dinner &amp; Banquet</strong> of MAW presents Himalayan Green Energy Expo 2027.
               </p>
               
               <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #10b981; border-radius: 8px; padding: 16px 20px; margin: 18px 0; font-size: 13px; line-height: 1.7;">
@@ -351,7 +351,7 @@ async function handlePOST(req: Request) {
           from: `"${fromName}" <${smtpUser}>`,
           to: email,
           replyTo: `"Expo Secretariat" <info@eventsolutionnepal.com.np>`,
-          subject: `Networking Dinner Reservation Received - Payment Pending [Ref: ${orderId}] | Himalayan Green Energy Expo 2027`,
+          subject: `Networking Dinner Reservation Received - Payment Pending [Ref: ${orderId}] | MAW presents Himalayan Green Energy Expo 2027`,
           html: emailHtml,
         }).catch((err) => {
           console.warn("[gala-dinner] Auto-reply send error:", err?.message || err);

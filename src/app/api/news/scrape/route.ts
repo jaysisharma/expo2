@@ -202,7 +202,7 @@ export async function GET() {
       readTime: "3 min read",
       summary: "Nepal's private hydropower producers formalize proposals for open transmission access and private-to-private cross-border bilateral PPAs.",
       content: [
-        "IPPAN delegates delivered the charter during the preparatory stakeholder session for Himalayan Green Energy Expo 2027 in Kathmandu.",
+        "IPPAN delegates delivered the charter during the preparatory stakeholder session for MAW presents Himalayan Green Energy Expo 2027 in Kathmandu.",
         "The proposal establishes private clearing houses for power purchase agreements across India and Bangladesh, bypassing centralized single-buyer models.",
       ],
       image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80",

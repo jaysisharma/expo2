@@ -92,7 +92,7 @@ export function AboutExpoPlatform() {
               {/* Four Descriptive Paragraphs */}
               <div className="space-y-4 text-xs sm:text-[14px] leading-relaxed text-slate-600 mt-6 font-normal">
                 <p>
-                  Himalayan Green Energy Expo is an international platform focused on Nepal&apos;s evolving clean-energy landscape, bringing together hydropower, renewable energy, green technologies, investment, innovation, and sustainable infrastructure under one roof.
+                  MAW presents Himalayan Green Energy Expo, an international platform focused on Nepal&apos;s evolving clean-energy landscape, bringing together hydropower, renewable energy, green technologies, investment, innovation, and sustainable infrastructure under one roof.
                 </p>
                 <p>
                   Building on the experience of previous editions, and in light of recent climate-driven disruptions to hydropower infrastructure, the 2027 edition places renewed emphasis on climate-resilient energy development.

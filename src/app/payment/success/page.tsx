@@ -45,7 +45,7 @@ function PaymentSuccessContent() {
   const handleCopy = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(
-        `Himalayan Green Energy Expo 2027 72-Hour Free Hold - Reference ID: ${id}. Space provisionally locked at zero cost.`
+        `MAW presents Himalayan Green Energy Expo 2027 72-Hour Free Hold - Reference ID: ${id}. Space provisionally locked at zero cost.`
       );
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
@@ -53,7 +53,7 @@ function PaymentSuccessContent() {
   };
 
   const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
-    `Hello, I have placed an official 72-Hour Free Hold at Himalayan Green Energy Expo 2027 (Ref: ${id}). Zero upfront cost. Please review the reservation details.`
+    `Hello, I have placed an official 72-Hour Free Hold at MAW presents Himalayan Green Energy Expo 2027 (Ref: ${id}). Zero upfront cost. Please review the reservation details.`
   )}`;
 
   useEffect(() => {
@@ -167,7 +167,7 @@ function PaymentSuccessContent() {
               : stage === "confirmed"
               ? isGala
                 ? "Your Networking Dinner seat at Royal Tulip Kathmandu (Gwarko) is confirmed. Your entry pass with QR code has been emailed to you."
-                : "Your exhibition booth is confirmed for the Himalayan Green Energy Expo 2027."
+                : "Your exhibition booth is confirmed for MAW presents Himalayan Green Energy Expo 2027."
               : stage === "review"
               ? `Your payment proof has been received. Our team will verify it and confirm your ${isGala ? "seat" : "booking"} within 24 hours${isGala ? ", then email your entry pass with QR code" : ""}.`
               : orderStatus === null

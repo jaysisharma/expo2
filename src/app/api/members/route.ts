@@ -28,7 +28,7 @@ const staticMembers = [
     orgType: "Event Solution",
     photo: e.photo || "/images/committee/mohan-kumar-dangi.webp",
     category: e.category || "Executive",
-    bio: `${e.position} at Event Solution Pvt. Ltd., organizing the Himalayan Green Energy Expo.`,
+    bio: `${e.position} at Event Solution Pvt. Ltd., organizing MAW presents Himalayan Green Energy Expo.`,
     featured: e.category === "Executive",
   })),
 ];

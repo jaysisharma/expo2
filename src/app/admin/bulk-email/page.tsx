@@ -67,17 +67,17 @@ export default function AdminBulkEmailPage() {
   const [templateType, setTemplateType] = useState<
     "announcement" | "pass_reminder" | "exhibitor_brief" | "schedule_update" | "custom"
   >("announcement");
-  const [subject, setSubject] = useState("Welcome to Himalayan Green Energy Expo 2027");
+  const [subject, setSubject] = useState("Welcome to MAW presents Himalayan Green Energy Expo 2027");
   const [headline, setHeadline] = useState("Official Expo Announcement");
   const [customMessage, setCustomMessage] = useState(
-    "We are delighted to welcome you to the 5th edition of the Himalayan Green Energy Expo 2027.\n\nOver 150 leading clean energy companies, government delegates, and technology developers from across South Asia will convene at BHRIKUTIMANDAP, KATHMANDU, NEPAL from 17–19 January 2027."
+    "We are delighted to welcome you to the 5th edition of MAW presents Himalayan Green Energy Expo 2027.\n\nOver 150 leading clean energy companies, government delegates, and technology developers from across South Asia will convene at BHRIKUTIMANDAP, KATHMANDU, NEPAL from 17–19 January 2027."
   );
   const [showButton, setShowButton] = useState(true);
   const [buttonText, setButtonText] = useState("View Expo Schedule");
   const [buttonUrl, setButtonUrl] = useState("https://greenenergyexpo.org.np/conference");
 
   // Sender Info (Simple defaults)
-  const [fromName, setFromName] = useState("Himalayan Green Energy Expo");
+  const [fromName, setFromName] = useState("MAW presents Himalayan Green Energy Expo");
   const [fromEmail, setFromEmail] = useState("info@himalayanenergyexpo.com");
   const [replyTo, setReplyTo] = useState("info@himalayanenergyexpo.com");
 
@@ -290,16 +290,16 @@ export default function AdminBulkEmailPage() {
   const handleSelectTemplate = (type: any) => {
     setTemplateType(type);
     if (type === "announcement") {
-      setSubject("Welcome to Himalayan Green Energy Expo 2027");
+      setSubject("Welcome to MAW presents Himalayan Green Energy Expo 2027");
       setHeadline("Official Expo Announcement");
       setCustomMessage(
-        "We are delighted to welcome you to the 5th edition of the Himalayan Green Energy Expo 2027.\n\nOver 150 leading clean energy companies, government delegates, and technology developers from across South Asia will convene at BHRIKUTIMANDAP, KATHMANDU, NEPAL from 17–19 January 2027."
+        "We are delighted to welcome you to the 5th edition of MAW presents Himalayan Green Energy Expo 2027.\n\nOver 150 leading clean energy companies, government delegates, and technology developers from across South Asia will convene at BHRIKUTIMANDAP, KATHMANDU, NEPAL from 17–19 January 2027."
       );
       setShowButton(true);
       setButtonText("View Expo Schedule");
       setButtonUrl("https://greenenergyexpo.org.np/conference");
     } else if (type === "pass_reminder") {
-      setSubject("Your Entry Pass for Himalayan Green Energy Expo 2027");
+      setSubject("Your Entry Pass for MAW presents Himalayan Green Energy Expo 2027");
       setHeadline("Important: Bring Your QR Code Pass");
       setCustomMessage(
         "Please remember to keep your entry QR code handy on your phone when arriving at BHRIKUTIMANDAP, KATHMANDU, NEPAL.\n\nPresenting your QR pass at the entrance ensures immediate fast-track check-in and complimentary access across all 3 days."
@@ -326,7 +326,7 @@ export default function AdminBulkEmailPage() {
       setButtonText("See Full Schedule");
       setButtonUrl("https://greenenergyexpo.org.np/conference");
     } else {
-      setSubject("Important Update: Himalayan Green Energy Expo");
+      setSubject("Important Update: MAW presents Himalayan Green Energy Expo");
       setHeadline("Special Notification");
       setCustomMessage("Type your message here. You can click '+ Name' below to personalize each email.");
       setShowButton(false);
@@ -411,7 +411,7 @@ export default function AdminBulkEmailPage() {
             replyTo,
             sampleRecipient: finalRecipients[0] || {
               name: "Test Recipient",
-              organization: "Himalayan Green Energy Expo",
+              organization: "MAW presents Himalayan Green Energy Expo",
               passId: "TEST-001",
             },
           },
@@ -1037,7 +1037,7 @@ export default function AdminBulkEmailPage() {
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      placeholder="e.g. Welcome to Himalayan Green Energy Expo 2027"
+                      placeholder="e.g. Welcome to MAW presents Himalayan Green Energy Expo 2027"
                       className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:border-emerald-600 font-medium"
                     />
                   </div>

@@ -5,8 +5,8 @@ import LegalPage from "@/components/legal/LegalPage";
 import { CONTACT_DETAILS } from "@/data/contactInfo";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions | Himalayan Green Energy Expo 2027",
-  description: "Terms for using the Himalayan Green Energy Expo website, registering, and booking stalls, sponsorships and passes.",
+  title: "Terms & Conditions | MAW presents Himalayan Green Energy Expo 2027",
+  description: "Terms for using MAW presents Himalayan Green Energy Expo website, registering, and booking stalls, sponsorships and passes.",
 };
 
 export default function TermsPage() {
@@ -17,7 +17,7 @@ export default function TermsPage() {
       title="Terms & Conditions"
       intro={
         <p>
-          These terms apply to your use of this website and to registrations and bookings made through it for the Himalayan Green
+          These terms apply to your use of this website and to registrations and bookings made through it for MAW presents Himalayan Green
           Energy Expo 2027, {CONTACT_DETAILS.venue.dates}, {CONTACT_DETAILS.venue.shortName}, {CONTACT_DETAILS.venue.city}. The Expo is
           jointly organised by IPPAN and Event Solution Pvt. Ltd. (&ldquo;the Organisers&rdquo;). By using the site or making a
           booking you agree to these terms.

@@ -95,7 +95,7 @@ export default function PressPage() {
           <div className="max-w-4xl space-y-4">
             <h1 className="font-display font-bold text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-tight">
               Official Press Meet: <br />
-              <span className="text-[#34D399]">Himalayan Green Energy Expo 2027</span>
+              <span className="text-[#34D399]">MAW presents Himalayan Green Energy Expo 2027</span>
             </h1>
             <p className="text-sm sm:text-base text-emerald-100/80 font-normal leading-relaxed max-w-3xl">
               Under the slogan <strong className="text-white">&ldquo;Resilient Energy, Prosperous Nepal,&rdquo;</strong> IPPAN and Event Solution announce the 5th edition of South Asia&apos;s clean energy summit scheduled for 17th–19th January 2027 at Bhrikutimandap, Kathmandu.
@@ -107,7 +107,7 @@ export default function PressPage() {
             <div className="relative w-full aspect-[16/9] sm:aspect-[21/10]">
               <Image
                 src="/images/press_meet.webp"
-                alt="Himalayan Green Energy Expo 2027 Official Press Meet Announcement Creative"
+                alt="MAW presents Himalayan Green Energy Expo 2027 Official Press Meet Announcement Creative"
                 fill
                 priority
                 className="object-cover object-center group-hover:scale-[1.02] transition-transform duration-700"

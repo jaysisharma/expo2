@@ -13,7 +13,7 @@ import { SITE_URL } from "@/lib/site";
 const c = CONTACT_DETAILS;
 
 function header() {
-  return `# Himalayan Green Energy Expo 2027
+  return `# MAW presents Himalayan Green Energy Expo 2027
 
 > South Asia's clean energy exhibition and conference (5th edition), ${c.venue.dates} (${c.venue.bikramSambatDates}) at ${c.venue.shortName}, ${c.venue.city}. Theme: "${EXPO_EVENT_META.theme}". Jointly organised by the Independent Power Producers' Association, Nepal (IPPAN) and Event Solution Pvt. Ltd.
 

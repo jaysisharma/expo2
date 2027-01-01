@@ -92,7 +92,7 @@ export default function OfficialTariffsSection() {
                 <span>TITLE SPONSOR</span>
                 <span className="text-slate-400 font-normal text-lg hidden sm:inline">|</span>
                 <span className="text-base sm:text-lg font-medium text-emerald-800">
-                  Himalayan Green Energy Expo 2027
+                  MAW presents Himalayan Green Energy Expo 2027
                 </span>
               </h3>
               <p className="text-xs sm:text-sm text-slate-700 max-w-3xl leading-relaxed">

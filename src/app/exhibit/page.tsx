@@ -17,7 +17,7 @@ import {
 import { WhyParticipateSection } from "@/components/home";
 
 export const metadata: Metadata = {
-  title: "Exhibit & Stall Booking | Himalayan Green Energy Expo 2027",
+  title: "Exhibit & Stall Booking | MAW presents Himalayan Green Energy Expo 2027",
   description:
     "Showcase your hydropower machinery, electro-mechanical turbines, 400kV grid equipment, and engineering services to 10,000+ buyers and developers at Bhrikutimandap, Kathmandu.",
 };

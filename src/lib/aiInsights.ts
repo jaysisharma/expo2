@@ -27,7 +27,7 @@ function parseInsights(text: string): Insight[] {
 
 /** Returns suggestions, or throws an Error whose message is safe to show to admins. */
 export async function generateAiInsights(summary: TrafficSummary, token: string): Promise<{ insights: Insight[]; model: string }> {
-  const prompt = `You are a digital marketing analyst for the Himalayan Green Energy Expo 2027 (17–19 January 2027, Bhrikutimandap, Kathmandu, Nepal) — a clean-energy trade show. Its website takes visitor/delegate registrations, exhibitor stall bookings, sponsorships and dinner pass bookings.
+  const prompt = `You are a digital marketing analyst for MAW presents Himalayan Green Energy Expo 2027 (17–19 January 2027, Bhrikutimandap, Kathmandu, Nepal) — a clean-energy trade show. Its website takes visitor/delegate registrations, exhibitor stall bookings, sponsorships and dinner pass bookings.
 
 Here is website traffic data for the last ${summary.days} days (JSON). "registrations" and "inquiries" are sign-ups attributed to each source; "direct" means the source is unknown (often Instagram/WhatsApp apps hiding the referrer). "funnel" counts how many people started vs submitted each form. Crawlers are bots, not people.
 

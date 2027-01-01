@@ -4,7 +4,7 @@ import nodemailer from "nodemailer";
 import { getResendClient } from "./resend";
 
 export async function sendMail({ to, subject, html }: { to: string[]; subject: string; html: string }) {
-  const fromName = process.env.SMTP_FROM_NAME || "Himalayan Green Energy Expo";
+  const fromName = process.env.SMTP_FROM_NAME || "MAW presents Himalayan Green Energy Expo";
 
   const resend = getResendClient();
   if (resend && process.env.RESEND_FROM_EMAIL) {

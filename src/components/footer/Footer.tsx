@@ -28,7 +28,7 @@ export function Footer() {
               <div className="bg-white rounded-xl px-3.5 py-2.5 inline-flex items-center justify-center shadow-sm group-hover:bg-slate-50 transition-colors">
                 <Image
                   src="/images/logo-expo.webp"
-                  alt="Himalayan Green Energy Expo 2027"
+                  alt="MAW presents Himalayan Green Energy Expo 2027"
                   width={220}
                   height={150}
                   className="h-28 sm:h-32 w-auto object-contain"
@@ -308,7 +308,7 @@ export function Footer() {
         {/* Bottom Row: Copyright & Legal */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
           <p>
-            © {new Date().getFullYear()} Himalayan Green Energy Expo. All rights reserved.
+            © {new Date().getFullYear()} MAW presents Himalayan Green Energy Expo. All rights reserved.
           </p>
           <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             <Link href="/privacy-policy" className="hover:text-emerald-400 transition-colors">

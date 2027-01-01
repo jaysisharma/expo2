@@ -20,7 +20,7 @@ export const EDITION_GALLERY_IMAGES: Record<string, { title: string; edition: st
     images: [],
   },
   "2027": {
-    title: "5th Himalayan Green Energy Expo 2027",
+    title: "5th MAW presents Himalayan Green Energy Expo 2027",
     edition: "5TH EDITION · THE REGIONAL CLEAN POWER SUMMIT",
     images: [],
   },

@@ -19,9 +19,9 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Sponsors & Partners | Himalayan Green Energy Expo 2027",
+  title: "Sponsors & Partners | MAW presents Himalayan Green Energy Expo 2027",
   description:
-    "Explore the official government patrons, diplomatic missions, apex industry federations, and global engineering OEMs supporting the Himalayan Green Energy Expo in Kathmandu.",
+    "Explore the official government patrons, diplomatic missions, apex industry federations, and global engineering OEMs supporting MAW presents Himalayan Green Energy Expo in Kathmandu.",
 };
 
 interface SponsorshipTierItem {
@@ -264,7 +264,7 @@ export default function SponsorsPage() {
                 Our Previous Institutional Partners &amp; Sponsors
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Organizations, sovereign authorities, and industry leaders that supported previous editions of the Himalayan Green Energy Expo.
+                Organizations, sovereign authorities, and industry leaders that supported previous editions of MAW presents Himalayan Green Energy Expo.
               </p>
             </div>
 
@@ -511,7 +511,7 @@ export default function SponsorsPage() {
                 COMMERCIAL VALUE PROPOSITION
               </span>
               <h3 className="text-xl font-bold text-slate-900 tracking-tight">
-                Why Partner with Himalayan Green Energy Expo 2027?
+                Why Partner with MAW presents Himalayan Green Energy Expo 2027?
               </h3>
             </div>
 

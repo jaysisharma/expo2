@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Calendar, MapPin, CheckCircle2, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Visitor & Delegate Registration | Himalayan Green Energy Expo 2027",
+  title: "Visitor & Delegate Registration | MAW presents Himalayan Green Energy Expo 2027",
   description:
     "Register for complimentary trade visitor admission or full-access conference delegate credentials at Bhrikutimandap, Kathmandu.",
 };

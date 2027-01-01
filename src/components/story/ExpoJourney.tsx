@@ -149,7 +149,7 @@ export function ExpoJourney() {
                       <div className="relative h-48 sm:h-56 w-full rounded-xl sm:rounded-2xl overflow-hidden shadow-[0_8px_20px_rgba(0,0,0,0.1)]">
                         <Image
                           src={item.image}
-                          alt={`Himalayan Green Energy Expo ${item.year}`}
+                          alt={`MAW presents Himalayan Green Energy Expo ${item.year}`}
                           fill
                           sizes="(max-width: 1024px) 100vw, 500px"
                           className="object-cover group-hover:scale-105 transition-transform duration-700"
@@ -255,7 +255,7 @@ export function ExpoJourney() {
                     NOW · THE 5TH EDITION
                   </span>
                   <span className="text-xs font-bold tracking-wider text-[#38BDF8] uppercase">
-                    HIMALAYAN GREEN ENERGY EXPO 2027
+                    MAW PRESENTS HIMALAYAN GREEN ENERGY EXPO 2027
                   </span>
                 </div>
 
@@ -357,7 +357,7 @@ export function ExpoJourney() {
                 <div className="relative rounded-2xl overflow-hidden border border-sky-400/25 shadow-2xl bg-[#071322]">
                   <Image
                     src="/fifth_edition.jpeg"
-                    alt="Himalayan Green Energy Expo 2027 5th Edition Announcement Creative"
+                    alt="MAW presents Himalayan Green Energy Expo 2027 5th Edition Announcement Creative"
                     width={1600}
                     height={999}
                     priority

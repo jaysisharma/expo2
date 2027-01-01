@@ -98,7 +98,7 @@ export default function ContactPage() {
                   Official Contacts
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">
-                  Reach out directly to the Himalayan Green Energy Expo organizing team.
+                  Reach out directly to MAW presents Himalayan Green Energy Expo organizing team.
                 </p>
               </div>
 

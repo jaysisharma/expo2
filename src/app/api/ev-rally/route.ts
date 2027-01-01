@@ -152,7 +152,7 @@ async function handlePOST(req: NextRequest) {
     const transporter = createTransporter();
     if (transporter) {
       const mailOptions = {
-        from: `"Himalayan Green Energy Expo 2027" <${process.env.SMTP_USER || CONTACT_DETAILS.emails.expo}>`,
+        from: `"MAW presents Himalayan Green Energy Expo 2027" <${process.env.SMTP_USER || CONTACT_DETAILS.emails.expo}>`,
         to: email,
         bcc: [CONTACT_DETAILS.emails.expo, CONTACT_DETAILS.emails.eventSolution].filter(Boolean),
         subject: `Confirmed: Green Drive Carnival Registration #${rallyId}`,
@@ -160,7 +160,7 @@ async function handlePOST(req: NextRequest) {
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
             <div style="background: linear-gradient(90deg, #3f9b3a, #16885a); padding: 24px; text-align: center; color: #ffffff;">
               <h1 style="margin: 0; font-size: 20px; font-weight: 800; font-style: italic;">GREEN DRIVE CARNIVAL · REGISTRATION CONFIRMED</h1>
-              <p style="margin: 6px 0 0; font-size: 13px; color: #e7f6ee;">World Heritage to Hydro Heritage · Sub event of Himalayan Green Energy Expo 2027</p>
+              <p style="margin: 6px 0 0; font-size: 13px; color: #e7f6ee;">World Heritage to Hydro Heritage · Sub event of MAW presents Himalayan Green Energy Expo 2027</p>
             </div>
             <div style="padding: 24px; color: #1e293b; font-size: 14px; line-height: 1.6;">
               <p>Dear <strong>${escapeHtml(fullName)}</strong>,</p>
@@ -186,7 +186,7 @@ async function handlePOST(req: NextRequest) {
                 <li>Carry a valid driving licence, bluebook and insurance papers.</li>
                 <li>Report at Bhrikutimandap by 8:00 AM with the official sticker and ID.</li>
                 <li>Helmets for two-wheelers and seat belts for four-wheelers are mandatory.</li>
-                <li>Contest entries must use the official hashtags: #GREENDRIVECARNIVAL #HIMALAYANGREENENERGYEXPO #EV. Winners are announced on the opening day of the Himalayan Green Energy Expo 2027.</li>
+                <li>Contest entries must use the official hashtags: #GREENDRIVECARNIVAL #HIMALAYANGREENENERGYEXPO #EV. Winners are announced on the opening day of MAW presents Himalayan Green Energy Expo 2027.</li>
               </ul>
 
               <p style="margin-top: 24px; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 14px;">

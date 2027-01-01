@@ -5,9 +5,9 @@ import Link from "next/link";
 import { Calendar, MapPin } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Exhibitor Stall Booking & Reservation | Himalayan Green Energy Expo 2027",
+  title: "Exhibitor Stall Booking & Reservation | MAW presents Himalayan Green Energy Expo 2027",
   description:
-    "Reserve your premium exhibition booth at Bhrikutimandap, Kathmandu for Nepal's 5th Edition Himalayan Green Energy Expo 2027.",
+    "Reserve your premium exhibition booth at Bhrikutimandap, Kathmandu for Nepal's 5th Edition MAW presents Himalayan Green Energy Expo 2027.",
 };
 
 export default function BookStallPage() {

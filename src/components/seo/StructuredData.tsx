@@ -68,7 +68,7 @@ export function EventStructuredData() {
         {
           "@context": "https://schema.org",
           "@type": "Organization",
-          name: "Himalayan Green Energy Expo",
+          name: "MAW presents Himalayan Green Energy Expo",
           url: SITE_URL,
           logo: `${SITE_URL}/images/logo.webp`,
           sameAs: SOCIAL_URLS,

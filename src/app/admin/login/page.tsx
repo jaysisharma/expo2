@@ -63,7 +63,7 @@ function AdminLoginForm() {
           Sign In
         </h1>
         <p className="text-xs text-slate-500 font-sans mt-1">
-          Himalayan Green Energy Expo 2027 · Admin Portal
+          MAW presents Himalayan Green Energy Expo 2027 · Admin Portal
         </p>
       </div>
 
@@ -184,7 +184,7 @@ export default function AdminLoginPage() {
 
       {/* Footer */}
       <footer className="relative z-10 w-full max-w-5xl mx-auto px-6 py-5 text-center text-xs text-slate-500 font-body">
-        <p>© {new Date().getFullYear()} Himalayan Green Energy Expo · Admin Portal</p>
+        <p>© {new Date().getFullYear()} MAW presents Himalayan Green Energy Expo · Admin Portal</p>
       </footer>
     </div>
   );

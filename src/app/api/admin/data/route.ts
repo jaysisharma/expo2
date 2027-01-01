@@ -76,7 +76,7 @@ async function getAdminData({ fresh = false, live = false } = {}) {
       const failed = [fbBooths, fbInqs, fbSponsorHolds, fbStallBookings].some((v) => v === null);
 
       const defaultSettings = {
-        eventName: "Himalayan Green Energy Expo Nepal 2027",
+        eventName: "MAW presents Himalayan Green Energy Expo Nepal 2027",
         eventDates: "Magh 3 – 5 · 17–19 Jan 2027",
         venue: "BHRIKUTIMANDAP, KATHMANDU, NEPAL",
         registrationsOpen: true,
@@ -133,7 +133,7 @@ async function getAdminData({ fresh = false, live = false } = {}) {
     inquiries: [],
     boothOverrides: {},
     settings: {
-      eventName: "Himalayan Green Energy Expo Nepal 2027",
+      eventName: "MAW presents Himalayan Green Energy Expo Nepal 2027",
       eventDates: "Magh 3 – 5 · 17–19 Jan 2027",
       venue: "BHRIKUTIMANDAP, KATHMANDU, NEPAL",
       registrationsOpen: true,

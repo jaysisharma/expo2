@@ -158,7 +158,7 @@ async function generateBadgePng(opts: {
   const qrBase64 = qrPngBuffer.toString("base64");
 
   const safeName = escapeXml(name || "Registered Delegate");
-  const safeOrg = escapeXml(organization || "Himalayan Green Energy Expo");
+  const safeOrg = escapeXml(organization || "MAW presents Himalayan Green Energy Expo");
   const safeDes = escapeXml(
     role === "exhibitor"
       ? (stallNumber ? `STALL: ${stallNumber}` : "MAIN EXHIBITION HALL")
@@ -175,14 +175,14 @@ async function generateBadgePng(opts: {
     const themeGradStart = "#FFFFFF";
     const themeGradEnd = role === "exhibitor" ? "#F0FDF4" : role === "gala" ? "#FAF5FF" : "#F0F9FF";
     const headerTitle1 = renderTextToPath({
-      text: "HIMALAYAN GREEN ENERGY EXPO 2027",
+      text: "MAW PRESENTS HIMALAYAN GREEN ENERGY EXPO 2027",
       cx: width / 2,
       cy: 70,
       fontSize: 20,
       fill: "#007A5E",
       isBold: true,
       maxWidth: 580,
-      fallbackSvg: `<text x="${width / 2}" y="70" text-anchor="middle" font-family="'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="800" fill="#007A5E" letter-spacing="2">HIMALAYAN GREEN ENERGY EXPO 2027</text>`
+      fallbackSvg: `<text x="${width / 2}" y="70" text-anchor="middle" font-family="'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="800" fill="#007A5E" letter-spacing="2">MAW PRESENTS HIMALAYAN GREEN ENERGY EXPO 2027</text>`
     });
     const headerTitle2 = renderTextToPath({
       text: "17-19 JANUARY 2027 | BHRIKUTIMANDAP, KATHMANDU",
@@ -244,7 +244,7 @@ async function generateBadgePng(opts: {
 
   // Render text elements into vector paths to avoid missing fonts (tofu □ boxes) on Linux/Vercel
   const rawName = name || "Registered Delegate";
-  const rawOrg = organization || "Himalayan Green Energy Expo";
+  const rawOrg = organization || "MAW presents Himalayan Green Energy Expo";
   const rawDes = role === "exhibitor"
     ? (stallNumber ? `STALL: ${stallNumber}` : "MAIN EXHIBITION HALL")
     : `${jobTitle || "Trade Delegate"}${country ? ` | ${country}` : " | Nepal"}`;
@@ -382,7 +382,7 @@ function buildEmailHtml(opts: {
               </div>
               <div style="margin:8px 0;font-size:13px;font-weight:700;color:#ffffff;">presents</div>
               <div style="font-size:11px;font-weight:700;color:#10b981;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;">
-                Himalayan Green Energy Expo 2027
+                MAW presents Himalayan Green Energy Expo 2027
               </div>
               <h1 style="margin:0;font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.3px;">
                 Official Entry Accreditation
@@ -400,7 +400,7 @@ function buildEmailHtml(opts: {
                 Dear <strong>${escapeXml(name)}</strong>,
               </p>
               <p style="margin:0;font-size:14px;color:#475569;line-height:1.6;">
-                Your registration for the <strong>MAW presents Himalayan Green Energy Expo 2027</strong> is confirmed. Below is your official digital entry pass and rapid gate admission QR code.
+                Your registration for <strong>MAW presents Himalayan Green Energy Expo 2027</strong> is confirmed. Below is your official digital entry pass and rapid gate admission QR code.
               </p>
             </td>
           </tr>
@@ -510,7 +510,7 @@ function buildEmailHtml(opts: {
           <tr>
             <td style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:22px 32px;text-align:center;">
               <div style="font-size:12px;font-weight:700;color:#334155;">
-                Organizing Secretariat &bull; Himalayan Green Energy Expo 2027
+                Organizing Secretariat &bull; MAW presents Himalayan Green Energy Expo 2027
               </div>
               <div style="margin-top:4px;font-size:12px;color:#64748b;">
                 Inquiries: <a href="mailto:info@eventsolutionnepal.com.np" style="color:#047857;text-decoration:none;font-weight:600;">info@eventsolutionnepal.com.np</a> &bull; +977-9703606348
@@ -544,7 +544,7 @@ export async function deliverPass(registration: any, appUrlInput?: string): Prom
     const secureToken = encryptPassToken({
       id: passId,
       name,
-      organization: organization || "Himalayan Green Energy Expo",
+      organization: organization || "MAW presents Himalayan Green Energy Expo",
       jobTitle,
       stallNumber,
       phone,
@@ -571,7 +571,7 @@ export async function deliverPass(registration: any, appUrlInput?: string): Prom
     try {
       badgePngBuffer = await generateBadgePng({
         name,
-        organization: organization || "Himalayan Green Energy Expo",
+        organization: organization || "MAW presents Himalayan Green Energy Expo",
         jobTitle,
         stallNumber,
         country: country || "Nepal",
@@ -588,7 +588,7 @@ export async function deliverPass(registration: any, appUrlInput?: string): Prom
     // 3. Build Email HTML
     const html = buildEmailHtml({
       name,
-      organization: organization || "Himalayan Green Energy Expo",
+      organization: organization || "MAW presents Himalayan Green Energy Expo",
       jobTitle,
       stallNumber,
       phone,
@@ -601,7 +601,7 @@ export async function deliverPass(registration: any, appUrlInput?: string): Prom
 
     // 4. Send Email with both inline CID embeddings & user-accessible attachments
     const transporter = createTransporter();
-    const fromName = process.env.SMTP_FROM_NAME || "Himalayan Green Energy Expo 2027";
+    const fromName = process.env.SMTP_FROM_NAME || "MAW presents Himalayan Green Energy Expo 2027";
     const fromEmail = process.env.SMTP_USER;
 
     const textFallback = `
@@ -613,7 +613,7 @@ Dear ${name},
 Your registration has been confirmed. Below are your accreditation details:
 
 • Attendee: ${name}
-• Organization: ${organization || "Himalayan Green Energy Expo"}
+• Organization: ${organization || "MAW presents Himalayan Green Energy Expo"}
 • Pass Category: ${passType || "Trade Visitor Pass"}
 • Pass ID: ${passId}
 • Security Code: ${securityChecksum}
@@ -624,7 +624,7 @@ Digital Pass Link: ${qrTargetUrl}
 
 Please present your QR code or the attached official pass badge at the entrance gate for fast-track entry.
 
-Organizing Secretariat · Himalayan Green Energy Expo 2027
+Organizing Secretariat · MAW presents Himalayan Green Energy Expo 2027
 Inquiries: info@eventsolutionnepal.com.np
     `.trim();
 

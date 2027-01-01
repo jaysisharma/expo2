@@ -24,10 +24,10 @@ type AdminAccount = { pass: string; name: string; role: AdminRole; org: string }
 // Built-in accounts. They only work when ADMIN_PASSWORD is set in the environment —
 // there is deliberately no default password.
 const BUILT_IN_ACCOUNTS: Record<string, Omit<AdminAccount, "pass">> = {
-  "admin@hydroexpo.org.np": { name: "HIGEX Admin", role: "Super Admin", org: "Himalayan Green Energy Expo (HIGEX)" },
+  "admin@hydroexpo.org.np": { name: "HIGEX Admin", role: "Super Admin", org: "MAW presents Himalayan Green Energy Expo (HIGEX)" },
   "admin@ippan.org.np": { name: "IPPAN Executive Secretary", role: "Super Admin", org: "IPPAN Clean Energy Association" },
   "admin@eventsolution.com.np": { name: "Event Solution Manager", role: "Event Organizer", org: "Event Solution Pvt. Ltd." },
-  admin: { name: "Super Administrator", role: "Super Admin", org: "Himalayan Green Energy Expo Team" },
+  admin: { name: "Super Administrator", role: "Super Admin", org: "MAW presents Himalayan Green Energy Expo Team" },
 };
 
 function masterPassword() {
@@ -161,7 +161,7 @@ async function handlePOST(req: Request) {
       const accountData = stored || {
         name: session.name || BUILT_IN_ACCOUNTS[cleanEmail]?.name || "Administrator",
         role: (session.role as AdminRole) || "Super Admin",
-        org: session.org || "Himalayan Green Energy Expo Team",
+        org: session.org || "MAW presents Himalayan Green Energy Expo Team",
       };
 
       users[cleanEmail] = {
@@ -190,7 +190,7 @@ async function handlePOST(req: Request) {
       const cleanEmail = (email || "").toLowerCase().trim();
       const cleanPass = (password || "").trim();
       const cleanName = (name || "").trim();
-      const cleanOrg = (organization || "Himalayan Green Energy Expo Team").trim();
+      const cleanOrg = (organization || "MAW presents Himalayan Green Energy Expo Team").trim();
 
       if (!cleanEmail || !cleanPass || !cleanName) {
         return NextResponse.json({ success: false, message: "Name, email, and password are required." }, { status: 400 });

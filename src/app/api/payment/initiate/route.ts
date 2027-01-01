@@ -130,7 +130,7 @@ async function sendBookingConfirmationEmail(params: {
   textContent: string;
 }) {
   const { toEmail, subject, htmlContent, textContent } = params;
-  const fromName = process.env.SMTP_FROM_NAME || "Himalayan Green Energy Expo 2027";
+  const fromName = process.env.SMTP_FROM_NAME || "MAW presents Himalayan Green Energy Expo 2027";
   const replyTo = "info@eventsolutionnepal.com.np";
   let sent = false;
 
@@ -549,9 +549,9 @@ async function handlePOST(req: Request) {
               </div>`;
 
       const subjectLine = isHold72h
-        ? `[72-Hour Free Hold Confirmed] Ref: ${orderId} · ${resolvedPackageName || `Stall ${stallListStr}`} | Himalayan Green Energy Expo 2027`
+        ? `[72-Hour Free Hold Confirmed] Ref: ${orderId} · ${resolvedPackageName || `Stall ${stallListStr}`} | MAW presents Himalayan Green Energy Expo 2027`
         // Nothing is confirmed until the money is verified, so bank / SWIFT bookings say "payment pending" too
-        : `[Booking Received - Payment Pending] Ref: ${orderId} · ${resolvedPackageName || `Stall ${stallListStr}`} | Himalayan Green Energy Expo 2027`;
+        : `[Booking Received - Payment Pending] Ref: ${orderId} · ${resolvedPackageName || `Stall ${stallListStr}`} | MAW presents Himalayan Green Energy Expo 2027`;
 
       const perksHtml = Array.isArray(packagePerks) && packagePerks.length > 0
         ? `
@@ -578,7 +578,7 @@ async function handlePOST(req: Request) {
           <tr>
             <td style="background-color: #04281E; padding: 26px 32px; text-align: left; border-bottom: 3px solid #10b981;">
               <div style="font-size: 11px; font-weight: 700; color: #34d399; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;">
-                Himalayan Green Energy Expo 2027 &bull; Organizing Secretariat
+                MAW presents Himalayan Green Energy Expo 2027 &bull; Organizing Secretariat
               </div>
               <h1 style="margin: 0; font-size: 20px; font-weight: 800; color: #ffffff;">
                 ${escapeHtml(bookingTypeLabel)}
@@ -594,7 +594,7 @@ async function handlePOST(req: Request) {
                 Dear <strong>${escapeHtml(primaryName)}</strong>,
               </p>
               <p style="font-size: 14px; color: #334155; line-height: 1.6;">
-                Thank you for choosing to participate in the <strong>Himalayan Green Energy Expo 2027</strong>. Your reservation has been officially received and registered in our exhibition management system.
+                Thank you for choosing to participate in <strong>MAW presents Himalayan Green Energy Expo 2027</strong>. Your reservation has been officially received and registered in our exhibition management system.
               </p>
               
               <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #10b981; border-radius: 8px; padding: 16px 20px; margin: 18px 0; font-size: 13px; line-height: 1.7;">
@@ -673,11 +673,11 @@ async function handlePOST(req: Request) {
 
       const textFallback = `
 ${bookingTypeLabel}
-Himalayan Green Energy Expo 2027
+MAW presents Himalayan Green Energy Expo 2027
 --------------------------------------------------
 Dear ${primaryName},
 
-Thank you for choosing to participate in Himalayan Green Energy Expo 2027.
+Thank you for choosing to participate in MAW presents Himalayan Green Energy Expo 2027.
 Your reservation has been received and registered.
 
 Booking Reference: ${orderId}

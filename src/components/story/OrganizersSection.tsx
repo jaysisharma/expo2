@@ -30,7 +30,7 @@ export function OrganizersSection() {
               </h2>
 
               <p className="text-sm sm:text-[15px] leading-relaxed text-slate-600 font-normal">
-                Himalayan Green Energy Expo is jointly organized by IPPAN — Nepal&apos;s apex clean energy body — and Event Solution, the country&apos;s leading exhibition management company.
+                MAW presents Himalayan Green Energy Expo, jointly organized by IPPAN — Nepal&apos;s apex clean energy body — and Event Solution, the country&apos;s leading exhibition management company.
               </p>
             </div>
           </div>

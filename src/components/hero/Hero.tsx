@@ -312,7 +312,7 @@ export function Hero() {
         {/* ── Awwwards-Style 5th Edition Circular Rotating Badge (Bottom Right) ── */}
         <div
           className="absolute bottom-8 sm:bottom-12 right-6 sm:right-10 lg:right-16 z-20 group select-none pointer-events-none"
-          title="5th Edition · Himalayan Green Energy Expo 2027"
+          title="5th Edition · MAW presents Himalayan Green Energy Expo 2027"
         >
           <div className="relative w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 flex items-center justify-center transition-transform duration-500 group-hover:scale-105">
             {/* Subtle Glowing Aura */}
@@ -333,7 +333,7 @@ export function Hero() {
                 className="font-inter-tight uppercase font-bold fill-white/80 tracking-[0.24em] text-[9.8px] group-hover:fill-white transition-colors"
               >
                 <textPath href="#awwwards-circle-path" startOffset="0%">
-                  ★ 5TH EDITION ★ HIMALAYAN GREEN ENERGY EXPO 2027 ★
+                  ★ 5TH EDITION ★ MAW PRESENTS HIMALAYAN GREEN ENERGY EXPO 2027 ★
                 </textPath>
               </text>
             </svg>
