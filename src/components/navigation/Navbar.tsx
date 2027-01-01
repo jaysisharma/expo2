@@ -329,7 +329,7 @@ export function Navbar() {
             width={220}
             height={150}
             priority
-            className="h-12 sm:h-14 lg:h-16 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+            className="h-[72px] sm:h-20 lg:h-[88px] w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
           />
           <div className="h-8 sm:h-9 lg:h-10 w-[1px] bg-slate-200 self-center" aria-hidden="true" />
           <Image

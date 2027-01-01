@@ -31,7 +31,7 @@ export function Footer() {
                   alt="Himalayan Green Energy Expo 2027"
                   width={220}
                   height={150}
-                  className="h-12 sm:h-14 w-auto object-contain"
+                  className="h-28 sm:h-32 w-auto object-contain"
                 />
               </div>
             </Link>
